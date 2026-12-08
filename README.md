@@ -1,8 +1,8 @@
 # VetKlinik - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-- **Öğrenci No:** [Öğrenci Numarası]
+- **Öğrenci No:** B251210371
 - **Adı Soyadı:** Mustafa Abanoz
-- **Ders Grubu:** [Ders Grubu]
+- **Ders Grubu:** 1. Öğretim B Grubu
 - **GitHub Bağlantısı:** [GitHub Repo Adresi]
 
 ## Proje Hakkında

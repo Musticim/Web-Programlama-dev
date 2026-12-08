@@ -20,6 +20,15 @@ Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 - ModelContextProtocol.AspNetCore (MCP Sunucusu)
 
+## Test Hesapları
+
+| Rol | E-posta | Şifre |
+| :--- | :--- | :--- |
+| Admin | `b251210371@sakarya.edu.tr` | `sau` |
+| Veteriner | `ayse.yilmaz@vetklinik.com` | `123` |
+| Veteriner | `mehmet.kaya@vetklinik.com` | `123` |
+| Üye | Kayıt ol sayfasından oluşturulabilir | - |
+
 ## Veritabanı Modeli (ER Diyagramı)
 
 Geliştirme sürecinde eklenecektir.

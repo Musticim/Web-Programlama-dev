@@ -1,8 +1,56 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 mb-4 bg-light rounded-3 border">
+    <h1 class="display-6">VetKlinik'e Hoş Geldiniz</h1>
+    <p class="lead mb-3">
+        Evcil hayvanlarınızın muayene, aşı takibi ve veteriner randevularını tek yerden yönetebilirsiniz.
+    </p>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p class="mb-0 text-success">
+            Oturumunuz açık (@User.Identity.Name). Modüller geliştirildikçe üst menüden erişebileceksiniz.
+        </p>
+    }
+    else
+    {
+        <p class="mb-2">Randevu almak ve evcil hayvanlarınızı kaydetmek için giriş yapın veya üye olun.</p>
+        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-primary me-2">Giriş Yap</a>
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-secondary">Kayıt Ol</a>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Randevu Al</h5>
+                <p class="card-text text-muted">
+                    Hizmet ve uygun veteriner hekimi seçerek çakışmasız randevu oluşturma modülü (yakında).
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Evcil Hayvanlarım</h5>
+                <p class="card-text text-muted">
+                    Evcil hayvanlarınızın tür, ırk, doğum tarihi ve kilo bilgilerini yönetme ekranı (yakında).
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Aşı Takibi</h5>
+                <p class="card-text text-muted">
+                    Geçmiş aşı kayıtları ve yaklaşan aşı tarihlerinin takip edileceği bölüm (yakında).
+                </p>
+            </div>
+        </div>
+    </div>
 </div>

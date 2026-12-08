@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VetKlinik.Models;
 
@@ -25,4 +26,7 @@ public class Randevu
 
     public int HizmetId { get; set; }
     public Hizmet? Hizmet { get; set; }
+
+    [NotMapped]
+    public DateTime BitisSaat => TarihSaat.AddMinutes(SureDakika);
 }

@@ -208,7 +208,8 @@ namespace VetKlinik.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("McpApiAnahtari");
+                    b.HasIndex("McpApiAnahtari")
+                        .IsUnique();
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -313,9 +314,8 @@ namespace VetKlinik.Migrations
                     b.Property<int>("SureDakika")
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal>("Ucret")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("TEXT");
+                    b.Property<double>("Ucret")
+                        .HasColumnType("REAL");
 
                     b.HasKey("Id");
 
@@ -384,9 +384,8 @@ namespace VetKlinik.Migrations
                     b.Property<DateTime>("TarihSaat")
                         .HasColumnType("TEXT");
 
-                    b.Property<decimal>("Ucret")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("TEXT");
+                    b.Property<double>("Ucret")
+                        .HasColumnType("REAL");
 
                     b.Property<int>("VeterinerId")
                         .HasColumnType("INTEGER");
@@ -436,7 +435,8 @@ namespace VetKlinik.Migrations
 
                     b.HasIndex("KlinikId");
 
-                    b.HasIndex("KullaniciId");
+                    b.HasIndex("KullaniciId")
+                        .IsUnique();
 
                     b.ToTable("Veterinerler");
                 });
@@ -476,7 +476,8 @@ namespace VetKlinik.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("VeterinerId");
+                    b.HasIndex("VeterinerId", "Gun", "BaslangicSaati")
+                        .IsUnique();
 
                     b.ToTable("VeterinerMusaitlikler");
                 });
@@ -601,8 +602,8 @@ namespace VetKlinik.Migrations
                         .IsRequired();
 
                     b.HasOne("VetKlinik.Models.ApplicationUser", "Kullanici")
-                        .WithMany()
-                        .HasForeignKey("KullaniciId")
+                        .WithOne()
+                        .HasForeignKey("VetKlinik.Models.Veteriner", "KullaniciId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Klinik");

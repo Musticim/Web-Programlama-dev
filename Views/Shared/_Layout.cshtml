@@ -23,20 +23,14 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-                        @if (User.IsInRole(Roller.Admin))
-                        {
-                            @* Admin sayfaları 3. günde eklenecek *@
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Yönetim Paneli</a>
-                            </li>
-                        }
+                        @* Yönetim paneli linki 3. günde eklenecek *@
                     </ul>
                     <ul class="navbar-nav align-items-center">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item me-2">
                                 <span class="navbar-text text-dark">
-                                    Merhaba, @User.Identity.Name
+                                    Merhaba, @(User.FindFirst("AdSoyad")?.Value ?? User.Identity.Name)
                                     @if (User.IsInRole(Roller.Admin))
                                     {
                                         <span class="badge bg-danger ms-1">Admin</span>
@@ -77,6 +71,13 @@
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     @TempData["Mesaj"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Hata"]
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }

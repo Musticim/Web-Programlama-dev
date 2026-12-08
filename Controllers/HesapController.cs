@@ -34,6 +34,11 @@ public class HesapController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Giris(GirisViewModel model, string? returnUrl = null)
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
         ViewData["ReturnUrl"] = returnUrl;
 
         if (!ModelState.IsValid)
@@ -75,6 +80,11 @@ public class HesapController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Kayit(KayitViewModel model)
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -91,14 +101,28 @@ public class HesapController : Controller
         var sonuc = await _userManager.CreateAsync(kullanici, model.Sifre);
         if (sonuc.Succeeded)
         {
-            await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
+            var rolSonuc = await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
+            if (!rolSonuc.Succeeded)
+            {
+                foreach (var hata in rolSonuc.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, hata.Description);
+                }
+                return View(model);
+            }
+
             await _signInManager.SignInAsync(kullanici, isPersistent: false);
             TempData["Mesaj"] = "Kayıt işlemi başarılı. Hoş geldiniz!";
             return RedirectToAction("Index", "Home");
         }
 
+        // UserName ve Email aynı olduğu için aynı e-posta hatasını tek kez göster
+        bool emailTekrarHatasiVar = sonuc.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail));
         foreach (var hata in sonuc.Errors)
         {
+            if (emailTekrarHatasiVar && hata.Code == nameof(IdentityErrorDescriber.DuplicateUserName))
+                continue;
+
             ModelState.AddModelError(string.Empty, hata.Description);
         }
 

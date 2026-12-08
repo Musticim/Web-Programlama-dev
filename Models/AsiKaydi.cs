@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VetKlinik.Models;
 
-public class AsiKaydi
+public class AsiKaydi : IValidatableObject
 {
     public int Id { get; set; }
 
@@ -18,4 +18,14 @@ public class AsiKaydi
 
     public int EvcilHayvanId { get; set; }
     public EvcilHayvan? EvcilHayvan { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (SonrakiDozTarihi.HasValue && SonrakiDozTarihi.Value < YapildigiTarih)
+        {
+            yield return new ValidationResult(
+                "Sonraki doz tarihi, aşının yapıldığı tarihten önce olamaz.",
+                new[] { nameof(SonrakiDozTarihi) });
+        }
+    }
 }

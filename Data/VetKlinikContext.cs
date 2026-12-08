@@ -27,13 +27,14 @@ public class VetKlinikContext : IdentityDbContext<ApplicationUser>
         builder.Entity<VeterinerHizmet>()
             .HasKey(vh => new { vh.VeterinerId, vh.HizmetId });
 
+        // SQLite decimal türünü TEXT sakladığı için karşılaştırma ve toplama için double dönüşümü yapılıyor
         builder.Entity<Hizmet>()
             .Property(h => h.Ucret)
-            .HasPrecision(10, 2);
+            .HasConversion<double>();
 
         builder.Entity<Randevu>()
             .Property(r => r.Ucret)
-            .HasPrecision(10, 2);
+            .HasConversion<double>();
 
         // Çoklu cascade silme çakışmalarını önlemek için Restrict kullanılıyor
         builder.Entity<Randevu>()
@@ -62,11 +63,20 @@ public class VetKlinikContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<Veteriner>()
             .HasOne(v => v.Kullanici)
-            .WithMany()
-            .HasForeignKey(v => v.KullaniciId)
+            .WithOne()
+            .HasForeignKey<Veteriner>(v => v.KullaniciId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        builder.Entity<Veteriner>()
+            .HasIndex(v => v.KullaniciId)
+            .IsUnique();
+
         builder.Entity<ApplicationUser>()
-            .HasIndex(u => u.McpApiAnahtari);
+            .HasIndex(u => u.McpApiAnahtari)
+            .IsUnique();
+
+        builder.Entity<VeterinerMusaitlik>()
+            .HasIndex(m => new { m.VeterinerId, m.Gun, m.BaslangicSaati })
+            .IsUnique();
     }
 }

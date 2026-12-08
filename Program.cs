@@ -1,6 +1,9 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Identity;
 using VetKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,7 +24,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.User.RequireUniqueEmail = true;
 })
 .AddEntityFrameworkStores<VetKlinikContext>()
-.AddDefaultTokenProviders();
+.AddDefaultTokenProviders()
+.AddErrorDescriber<TurkceIdentityHatalari>()
+.AddClaimsPrincipalFactory<KullaniciClaimsFactory>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -36,6 +41,14 @@ using (var scope = app.Services.CreateScope())
 {
     await DbInitializer.SeedAsync(scope.ServiceProvider);
 }
+
+var trKultur = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trKultur),
+    SupportedCultures = [trKultur],
+    SupportedUICultures = [trKultur]
+});
 
 if (!app.Environment.IsDevelopment())
 {
@@ -53,7 +66,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Index}/{id:int?}")
     .WithStaticAssets();
 
 app.Run();

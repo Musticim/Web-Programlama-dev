@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VetKlinik.Validation;
 
 namespace VetKlinik.Models;
 
@@ -17,6 +18,7 @@ public class EvcilHayvan
     [StringLength(60)]
     public string? Irk { get; set; }
 
+    [GecmisTarih(ErrorMessage = "Doğum tarihi bugünden ileri olamaz.")]
     public DateOnly DogumTarihi { get; set; }
 
     [Range(0.1, 200, ErrorMessage = "Kilo 0.1 ile 200 kg arasında olmalıdır.")]

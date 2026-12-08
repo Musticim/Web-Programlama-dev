@@ -3,7 +3,7 @@
 - **Öğrenci No:** B251210371
 - **Adı Soyadı:** Mustafa Abanoz
 - **Ders Grubu:** 1. Öğretim B Grubu
-- **GitHub Bağlantısı:** [GitHub Repo Adresi]
+- **GitHub Bağlantısı:** https://github.com/Musticim/Web-Programlama-dev
 
 ## Proje Hakkında
 

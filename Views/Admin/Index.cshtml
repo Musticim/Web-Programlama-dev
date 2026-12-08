@@ -1,0 +1,53 @@
+@model AdminPanelViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Yönetim Paneli</h2>
+        <p class="text-muted mb-0">
+            @Model.KlinikAdi (@Model.AcilisSaati.ToString(@"hh\:mm") - @Model.KapanisSaati.ToString(@"hh\:mm"))
+        </p>
+    </div>
+    <a asp-action="Klinik" class="btn btn-outline-primary">Klinik Ayarları</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Hizmetler</h6>
+                <h3 class="mb-2">@Model.HizmetSayisi</h3>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-primary">Hizmetleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Veteriner Hekimler</h6>
+                <h3 class="mb-2">@Model.VeterinerSayisi</h3>
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-sm btn-success">Veterinerleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Kayıtlı Hayvan</h6>
+                <h3 class="mb-2">@Model.EvcilHayvanSayisi</h3>
+                <span class="text-muted small">Üye kayıtları</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Bekleyen Randevu</h6>
+                <h3 class="mb-2">@Model.BekleyenRandevuSayisi <small class="text-muted fs-6">/ @Model.ToplamRandevuSayisi</small></h3>
+                <span class="text-muted small">Randevu yönetimi yakında</span>
+            </div>
+        </div>
+    </div>
+</div>

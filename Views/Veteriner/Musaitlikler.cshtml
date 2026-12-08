@@ -1,0 +1,98 @@
+@model VeterinerMusaitlikSayfaViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-1">@Model.Veteriner.AdSoyad - Müsaitlik Saatleri</h2>
+        <p class="text-muted mb-0">
+            Klinik çalışma saatleri: @Model.Klinik.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik.KapanisSaati.ToString(@"hh\:mm")
+        </p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Veteriner Listesine Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Haftalık Çalışma Programı</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.Veteriner.Musaitlikler.Any())
+                {
+                    <p class="text-muted mb-0">Henüz tanımlı bir müsaitlik saati yok.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Gün</th>
+                                <th>Başlangıç</th>
+                                <th>Bitiş</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in Model.Veteriner.Musaitlikler)
+                            {
+                                <tr>
+                                    <td>@GunYardimcisi.TurkceAd(m.Gun)</td>
+                                    <td>@m.BaslangicSaati.ToString(@"hh\:mm")</td>
+                                    <td>@m.BitisSaati.ToString(@"hh\:mm")</td>
+                                    <td class="text-end">
+                                        <form asp-action="MusaitlikSil" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu müsaitlik kaydını silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="id" value="@m.Id" />
+                                            <input type="hidden" name="veterinerId" value="@Model.Veteriner.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Yeni Müsaitlik Ekle</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="MusaitlikEkle" method="post">
+                    <input type="hidden" name="VeterinerId" value="@Model.Veteriner.Id" />
+
+                    <div class="mb-3">
+                        <label for="Gun" class="form-label">Gün</label>
+                        <select name="Gun" id="Gun" class="form-select">
+                            @foreach (var g in GunYardimcisi.SiraliGunler)
+                            {
+                                <option value="@g.Gun">@g.Ad</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="BaslangicSaati" class="form-label">Başlangıç Saati</label>
+                        <input name="BaslangicSaati" id="BaslangicSaati" type="time"
+                               value="@Model.YeniMusaitlik.BaslangicSaati.ToString(@"hh\:mm")" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="BitisSaati" class="form-label">Bitiş Saati</label>
+                        <input name="BitisSaati" id="BitisSaati" type="time"
+                               value="@Model.YeniMusaitlik.BitisSaati.ToString(@"hh\:mm")" class="form-control" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Müsaitlik Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

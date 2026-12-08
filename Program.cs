@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Identity;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
+
+builder.Services.AddScoped<IHizmetService, HizmetService>();
+builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 
 var app = builder.Build();
 

@@ -1,0 +1,173 @@
+@model VeterinerPanelViewModel
+@{
+    ViewData["Title"] = "Hekim Paneli";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <div class="vk-eyebrow mb-1">@(Model.Klinik?.Ad ?? "VetKlinik") &middot; @Model.Veteriner.UzmanlikAlani</div>
+        <h2 class="font-serif fw-semibold mb-0">Hoş geldiniz, @Model.Veteriner.AdSoyad</h2>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Programim" class="btn btn-outline-primary">Çalışma Saatlerim</a>
+        <a asp-controller="Randevu" asp-action="Index" class="btn btn-primary">Tüm Randevular</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-3 p-md-4 h-100">
+            <div class="text-muted small mb-1">Onay Bekleyen</div>
+            <h3 class="font-serif fw-bold mb-0" style="color: var(--vk-terra);">@Model.BekleyenRandevular.Count</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-3 p-md-4 h-100">
+            <div class="text-muted small mb-1">Yaklaşan Onaylı</div>
+            <h3 class="font-serif fw-bold mb-0">@Model.YaklasanOnayliRandevular.Count</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-3 p-md-4 h-100">
+            <div class="text-muted small mb-1">Tamamlanan Muayene</div>
+            <h3 class="font-serif fw-bold mb-0">@Model.TamamlananRandevuSayisi</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-3 p-md-4 h-100">
+            <div class="text-muted small mb-1">Haftalık Mesai Bloğu</div>
+            <h3 class="font-serif fw-bold mb-0">@Model.Veteriner.Musaitlikler.Count</h3>
+        </div>
+    </div>
+</div>
+
+<div class="mb-5">
+    <h4 class="font-serif fw-semibold mb-3">Onay Bekleyen Randevu Talepleri</h4>
+    @if (!Model.BekleyenRandevular.Any())
+    {
+        <div class="vk-card p-4 text-muted">Şu an onay bekleyen randevu talebiniz bulunmamaktadır.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var r in Model.BekleyenRandevular)
+            {
+                <div class="col-md-6">
+                    <div class="vk-card p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="font-serif fw-semibold mb-0">@r.EvcilHayvan?.Ad <small class="text-muted fw-normal">(@r.EvcilHayvan?.Tur)</small></h5>
+                                <div class="text-muted small">Sahip: @(r.EvcilHayvan?.Sahip?.AdSoyad ?? "-")</div>
+                            </div>
+                            <span class="badge bg-warning text-dark">Bekliyor</span>
+                        </div>
+                        <div class="small mb-3">
+                            <div><strong>Hizmet:</strong> @r.Hizmet?.Ad (@r.SureDakika dk)</div>
+                            <div><strong>Tarih:</strong> @r.TarihSaat.ToString("dd.MM.yyyy HH:mm") - @r.BitisSaat.ToString("HH:mm")</div>
+                        </div>
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <form asp-controller="Randevu" asp-action="Onayla" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="returnUrl" value="/VeterinerPanel" />
+                                <button type="submit" class="btn btn-sm btn-primary">Onayla</button>
+                            </form>
+                            <form asp-controller="Randevu" asp-action="Reddet" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu randevuyu reddetmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="returnUrl" value="/VeterinerPanel" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                            <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary ms-auto">Detay</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="mb-4">
+    <h4 class="font-serif fw-semibold mb-3">Onaylı Randevular &amp; Muayene İşlemleri</h4>
+    @if (!Model.YaklasanOnayliRandevular.Any())
+    {
+        <div class="vk-card p-4 text-muted">Onaylı bekleyen randevunuz bulunmamaktadır.</div>
+    }
+    else
+    {
+        <div class="vk-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table vk-table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tarih / Saat</th>
+                            <th>Hasta</th>
+                            <th>Sahip</th>
+                            <th>Hizmet</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.YaklasanOnayliRandevular)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@r.TarihSaat.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@r.EvcilHayvan?.Ad (@r.EvcilHayvan?.Tur)</td>
+                                <td class="text-muted">@(r.EvcilHayvan?.Sahip?.AdSoyad ?? "-")</td>
+                                <td>@r.Hizmet?.Ad (@r.SureDakika dk)</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@r.EvcilHayvanId" class="btn btn-sm btn-outline-secondary">Hasta Kartı</a>
+                                    <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-primary">Muayene Notu Gir</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="font-serif fw-semibold mb-0">Son Tamamlanan Muayeneler</h4>
+        <a asp-controller="Randevu" asp-action="Index" asp-route-durum="Tamamlandi" class="small fw-semibold text-decoration-none">Tümünü gör &rarr;</a>
+    </div>
+    @if (!Model.TamamlananRandevular.Any())
+    {
+        <div class="vk-card p-4 text-muted">Henüz tamamlanmış bir muayeneniz bulunmamaktadır.</div>
+    }
+    else
+    {
+        <div class="vk-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table vk-table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tarih / Saat</th>
+                            <th>Hasta</th>
+                            <th>Sahip</th>
+                            <th>Hizmet</th>
+                            <th>Muayene Notu</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.TamamlananRandevular)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-nowrap">@r.TarihSaat.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@r.EvcilHayvan?.Ad <span class="text-muted small">(@r.EvcilHayvan?.Tur)</span></td>
+                                <td class="text-muted">@(r.EvcilHayvan?.Sahip?.AdSoyad ?? "-")</td>
+                                <td>@r.Hizmet?.Ad</td>
+                                <td class="text-muted small">@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "-" : r.MuayeneNotu)</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

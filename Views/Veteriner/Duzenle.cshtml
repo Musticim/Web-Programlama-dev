@@ -6,60 +6,58 @@
 
 <div class="row justify-content-center">
     <div class="col-md-7">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white">
-                <h4 class="mb-0">Veteriner Hekim Düzenle</h4>
-            </div>
-            <div class="card-body">
-                <form asp-action="Duzenle" method="post">
-                    <input type="hidden" asp-for="Id" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="vk-card p-4 p-md-5">
+            <h3 class="font-serif fw-semibold mb-1">Veteriner Hekim Düzenle</h3>
+            <p class="text-muted small mb-4">Hekim bilgilerini ve verebildiği hizmetleri güncelleyin.</p>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="AdSoyad" class="form-label"></label>
-                            <input asp-for="AdSoyad" class="form-control" />
-                            <span asp-validation-for="AdSoyad" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="UzmanlikAlani" class="form-label"></label>
-                            <input asp-for="UzmanlikAlani" class="form-control" />
-                            <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
-                        </div>
-                    </div>
+            <form asp-action="Duzenle" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" class="form-control" />
-                            <span asp-validation-for="Email" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Telefon" class="form-label"></label>
-                            <input asp-for="Telefon" class="form-control" />
-                            <span asp-validation-for="Telefon" class="text-danger small"></span>
-                        </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="AdSoyad" class="form-label"></label>
+                        <input asp-for="AdSoyad" class="form-control" />
+                        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
                     </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="UzmanlikAlani" class="form-label"></label>
+                        <input asp-for="UzmanlikAlani" class="form-control" />
+                        <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
+                    </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label class="form-label d-block">Verebildiği Hizmetler</label>
-                        @foreach (var h in hizmetler)
-                        {
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox"
-                                       name="SeciliHizmetIdler" value="@h.Id" id="hizmet_@h.Id"
-                                       @(Model.SeciliHizmetIdler.Contains(h.Id) ? "checked" : "") />
-                                <label class="form-check-label" for="hizmet_@h.Id">@h.Ad</label>
-                            </div>
-                        }
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Telefon" class="form-label"></label>
+                        <input asp-for="Telefon" class="form-control" />
+                        <span asp-validation-for="Telefon" class="text-danger small"></span>
+                    </div>
+                </div>
 
-                    <div class="d-flex justify-content-between">
-                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
-                        <button type="submit" class="btn btn-primary">Güncelle</button>
-                    </div>
-                </form>
-            </div>
+                <div class="mb-4">
+                    <label class="form-label d-block">Verebildiği Hizmetler</label>
+                    @foreach (var h in hizmetler)
+                    {
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox"
+                                   name="SeciliHizmetIdler" value="@h.Id" id="hizmet_@h.Id"
+                                   @(Model.SeciliHizmetIdler.Contains(h.Id) ? "checked" : "") />
+                            <label class="form-check-label" for="hizmet_@h.Id">@h.Ad</label>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-primary px-4">Güncelle</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

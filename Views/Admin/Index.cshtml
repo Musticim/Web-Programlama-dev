@@ -3,9 +3,9 @@
     ViewData["Title"] = "Yönetim Paneli";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <h2 class="mb-1">Yönetim Paneli</h2>
+        <h2 class="font-serif fw-semibold mb-1">Yönetim Paneli</h2>
         <p class="text-muted mb-0">
             @Model.KlinikAdi (@Model.AcilisSaati.ToString(@"hh\:mm") - @Model.KapanisSaati.ToString(@"hh\:mm"))
         </p>
@@ -14,40 +14,136 @@
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Hizmetler</h6>
-                <h3 class="mb-2">@Model.HizmetSayisi</h3>
-                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-primary">Hizmetleri Yönet</a>
-            </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-4 h-100">
+            <div class="text-muted small mb-1">Hizmetler</div>
+            <h3 class="font-serif fw-bold mb-3">@Model.HizmetSayisi</h3>
+            <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-primary">Hizmetleri Yönet</a>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Veteriner Hekimler</h6>
-                <h3 class="mb-2">@Model.VeterinerSayisi</h3>
-                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-sm btn-success">Veterinerleri Yönet</a>
-            </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-4 h-100">
+            <div class="text-muted small mb-1">Veteriner Hekimler</div>
+            <h3 class="font-serif fw-bold mb-3">@Model.VeterinerSayisi</h3>
+            <a asp-controller="Veteriner" asp-action="Index" class="btn btn-sm btn-primary">Veterinerleri Yönet</a>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Kayıtlı Hayvan</h6>
-                <h3 class="mb-2">@Model.EvcilHayvanSayisi</h3>
-                <span class="text-muted small">Üye kayıtları</span>
-            </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-4 h-100">
+            <div class="text-muted small mb-1">Kayıtlı Hayvan</div>
+            <h3 class="font-serif fw-bold mb-3">@Model.EvcilHayvanSayisi</h3>
+            <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-sm btn-outline-primary">Hayvanları Gör</a>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Bekleyen Randevu</h6>
-                <h3 class="mb-2">@Model.BekleyenRandevuSayisi <small class="text-muted fs-6">/ @Model.ToplamRandevuSayisi</small></h3>
-                <span class="text-muted small">Randevu yönetimi yakında</span>
+    <div class="col-sm-6 col-lg-3">
+        <div class="vk-card p-4 h-100">
+            <div class="text-muted small mb-1">Bekleyen Randevu</div>
+            <h3 class="font-serif fw-bold mb-3">@Model.BekleyenRandevuSayisi <small class="text-muted fs-6 fw-normal">/ @Model.ToplamRandevuSayisi</small></h3>
+            <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-outline-primary">Randevuları Yönet</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="vk-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--vk-border) !important;">
+                <h5 class="font-serif fw-semibold mb-0">Bekleyen Randevu Talepleri</h5>
+                <a asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor" class="small fw-semibold text-decoration-none">Tümünü gör &rarr;</a>
             </div>
+            @if (!Model.SonBekleyenRandevular.Any())
+            {
+                <div class="p-4 text-muted small">Onay bekleyen randevu talebi bulunmamaktadır.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table vk-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Hasta &amp; Sahip</th>
+                                <th>Hizmet / Hekim</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.SonBekleyenRandevular)
+                            {
+                                <tr>
+                                    <td class="fw-semibold text-nowrap">@r.TarihSaat.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        <div>@r.EvcilHayvan?.Ad <span class="text-muted small">(@r.EvcilHayvan?.Tur)</span></div>
+                                        <div class="text-muted small">@(r.EvcilHayvan?.Sahip?.AdSoyad ?? "-")</div>
+                                    </td>
+                                    <td>
+                                        <div>@r.Hizmet?.Ad</div>
+                                        <div class="text-muted small">@r.Veteriner?.AdSoyad</div>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <form asp-controller="Randevu" asp-action="Onayla" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="returnUrl" value="/Admin" />
+                                            <button type="submit" class="btn btn-sm btn-primary">Onayla</button>
+                                        </form>
+                                        <form asp-controller="Randevu" asp-action="Reddet" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu randevuyu reddetmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="returnUrl" value="/Admin" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                        </form>
+                                        <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="vk-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--vk-border) !important;">
+                <h5 class="font-serif fw-semibold mb-0">Hizmet Bazlı Ciro Özeti</h5>
+                <span class="text-muted small">Onaylı &amp; Tamamlanan</span>
+            </div>
+            @if (!Model.HizmetRaporu.Any())
+            {
+                <div class="p-4 text-muted small">Henüz ciro hesaplanacak onaylı veya tamamlanmış randevu yok.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table vk-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Hizmet</th>
+                                <th class="text-center">Randevu</th>
+                                <th class="text-end">Toplam Ciro</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.HizmetRaporu)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.HizmetAdi</td>
+                                    <td class="text-center">@item.RandevuSayisi</td>
+                                    <td class="text-end vk-price">@item.ToplamCiro.ToString("N2") TL</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-semibold" style="background-color: #faf8f5;">
+                                <td>Toplam</td>
+                                <td class="text-center">@Model.HizmetRaporu.Sum(x => x.RandevuSayisi)</td>
+                                <td class="text-end vk-price">@Model.HizmetRaporu.Sum(x => x.ToplamCiro).ToString("N2") TL</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
         </div>
     </div>
 </div>

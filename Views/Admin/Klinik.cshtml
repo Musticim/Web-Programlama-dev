@@ -1,60 +1,129 @@
 @model KlinikDuzenleViewModel
 @{
     ViewData["Title"] = "Klinik Ayarları";
+    var haritaSorgu = Uri.EscapeDataString($"{Model.Ad} {Model.Adres}");
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white">
-                <h4 class="mb-0">Klinik Bilgilerini Düzenle</h4>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="vk-eyebrow mb-1">Yönetim</div>
+        <h2 class="font-serif fw-semibold mb-0">@Model.Ad</h2>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Panele Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="vk-card overflow-hidden mb-3">
+            <img src="~/images/klinik-hero.jpg" alt="@Model.Ad" class="vk-pet-img" />
+            <div class="p-3 p-md-4">
+                <div class="d-flex justify-content-between text-center">
+                    <div>
+                        <div class="h5 font-serif fw-bold mb-0">@(ViewBag.HizmetSayisi ?? 0)</div>
+                        <div class="text-muted small">Hizmet</div>
+                    </div>
+                    <div>
+                        <div class="h5 font-serif fw-bold mb-0">@(ViewBag.VeterinerSayisi ?? 0)</div>
+                        <div class="text-muted small">Hekim</div>
+                    </div>
+                    <div>
+                        <div class="h5 font-serif fw-bold mb-0">@(ViewBag.RandevuSayisi ?? 0)</div>
+                        <div class="text-muted small">Randevu</div>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <form asp-action="Klinik" method="post">
-                    <input type="hidden" asp-for="Id" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Ad" class="form-label"></label>
-                        <input asp-for="Ad" class="form-control" />
-                        <span asp-validation-for="Ad" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Adres" class="form-label"></label>
-                        <input asp-for="Adres" class="form-control" />
-                        <span asp-validation-for="Adres" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Telefon" class="form-label"></label>
-                        <input asp-for="Telefon" class="form-control" />
-                        <span asp-validation-for="Telefon" class="text-danger small"></span>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="AcilisSaati" class="form-label"></label>
-                            <input asp-for="AcilisSaati" type="time" class="form-control" />
-                            <span asp-validation-for="AcilisSaati" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="KapanisSaati" class="form-label"></label>
-                            <input asp-for="KapanisSaati" type="time" class="form-control" />
-                            <span asp-validation-for="KapanisSaati" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between">
-                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
-                        <button type="submit" class="btn btn-primary">Kaydet</button>
-                    </div>
-                </form>
+        <div class="vk-card overflow-hidden">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--vk-border) !important;">
+                <span id="konumBaslik" class="fw-semibold small">Konum Önizleme (@Model.Adres)</span>
+                <a id="haritaAcLink" href="https://maps.google.com/?q=@haritaSorgu" target="_blank" rel="noopener" class="small text-decoration-none">Haritada aç</a>
             </div>
+            <iframe id="klinikHaritaFrame"
+                    title="Klinik Konumu"
+                    width="100%"
+                    height="240"
+                    style="border:0; display:block;"
+                    loading="lazy"
+                    src="https://maps.google.com/maps?q=@haritaSorgu&t=&z=13&ie=UTF8&iwloc=&output=embed">
+            </iframe>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="vk-card p-4 p-md-5">
+            <h3 class="font-serif fw-semibold mb-1">Klinik Bilgilerini Düzenle</h3>
+            <p class="text-muted small mb-4">Adres değiştiğinde sol taraftaki konum önizlemesi otomatik güncellenir.</p>
+
+            <form asp-action="Klinik" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Adres" class="form-label"></label>
+                    <input asp-for="Adres" class="form-control" />
+                    <span asp-validation-for="Adres" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                    <span asp-validation-for="Telefon" class="text-danger small"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="AcilisSaati" class="form-label"></label>
+                        <input asp-for="AcilisSaati" type="time" class="form-control" />
+                        <span asp-validation-for="AcilisSaati" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="KapanisSaati" class="form-label"></label>
+                        <input asp-for="KapanisSaati" type="time" class="form-control" />
+                        <span asp-validation-for="KapanisSaati" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-primary px-4">Kaydet</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const adEl = document.getElementById('Ad');
+            const adresEl = document.getElementById('Adres');
+            const frameEl = document.getElementById('klinikHaritaFrame');
+            const linkEl = document.getElementById('haritaAcLink');
+            const baslikEl = document.getElementById('konumBaslik');
+            if (!adEl || !adresEl || !frameEl || !linkEl || !baslikEl) return;
+
+            function haritayiGuncelle() {
+                const ad = adEl.value.trim();
+                const adres = adresEl.value.trim();
+                if (!adres) return;
+
+                const sorgu = encodeURIComponent(`${ad} ${adres}`.trim());
+                frameEl.src = `https://maps.google.com/maps?q=${sorgu}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+                linkEl.href = `https://maps.google.com/?q=${sorgu}`;
+                baslikEl.textContent = `Konum Önizleme (${adres})`;
+            }
+
+            adEl.addEventListener('change', haritayiGuncelle);
+            adresEl.addEventListener('change', haritayiGuncelle);
+            adresEl.addEventListener('blur', haritayiGuncelle);
+        })();
+    </script>
 }

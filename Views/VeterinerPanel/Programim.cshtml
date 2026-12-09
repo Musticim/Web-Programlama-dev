@@ -1,0 +1,73 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Çalışma Saatlerim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="font-serif fw-semibold mb-1">@Model.AdSoyad - Çalışma Programım</h2>
+        <p class="text-muted mb-0">
+            @Model.Klinik?.Ad &middot; Klinik saatleri: @Model.Klinik?.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik?.KapanisSaati.ToString(@"hh\:mm")
+        </p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hekim Paneline Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="vk-card overflow-hidden">
+            <div class="p-3 border-bottom" style="border-color: var(--vk-border) !important;">
+                <h5 class="font-serif fw-semibold mb-0">Haftalık Müsaitlik Saatlerim</h5>
+            </div>
+            @if (!Model.Musaitlikler.Any())
+            {
+                <div class="p-4 text-muted">Tanımlı çalışma saatiniz bulunmamaktadır.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table vk-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Gün</th>
+                                <th>Başlangıç</th>
+                                <th>Bitiş</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in Model.Musaitlikler)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@GunYardimcisi.TurkceAd(m.Gun)</td>
+                                    <td>@m.BaslangicSaati.ToString(@"hh\:mm")</td>
+                                    <td>@m.BitisSaati.ToString(@"hh\:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="vk-card p-4">
+            <h5 class="font-serif fw-semibold mb-3">Profil &amp; Verdiğim Hizmetler</h5>
+            <div class="mb-3">
+                <div class="text-muted small">Uzmanlık Alanı</div>
+                <div class="fw-semibold">@Model.UzmanlikAlani</div>
+            </div>
+            <div class="mb-3">
+                <div class="text-muted small">İletişim</div>
+                <div>@Model.Email @(!string.IsNullOrWhiteSpace(Model.Telefon) ? $"· {Model.Telefon}" : "")</div>
+            </div>
+            <div>
+                <div class="text-muted small mb-2">Hizmetler</div>
+                @foreach (var vh in Model.VeterinerHizmetler)
+                {
+                    <span class="badge bg-light text-dark border me-1 mb-1">@vh.Hizmet?.Ad (@vh.Hizmet?.SureDakika dk)</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>

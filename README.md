@@ -27,7 +27,9 @@ Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık
 | Admin | `b251210371@sakarya.edu.tr` | `sau` |
 | Veteriner | `ayse.yilmaz@vetklinik.com` | `123` |
 | Veteriner | `mehmet.kaya@vetklinik.com` | `123` |
-| Üye | Kayıt ol sayfasından oluşturulabilir | - |
+| Veteriner | `selin.arslan@vetklinik.com` | `123` |
+| Üye | `zeynep.demir@vetklinik.com` | `123` |
+| Üye | `emre.celik@vetklinik.com` | `123` |
 
 ## Veritabanı Modeli (ER Diyagramı)
 

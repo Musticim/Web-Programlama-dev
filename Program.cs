@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,10 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Uygulama her yeniden başlatıldığında eski oturum çerezlerinin geçersiz kalması için geçici anahtar kullanılır
+builder.Services.AddDataProtection()
+    .UseEphemeralDataProtectionProvider();
 
 // Ödevdeki "sau" admin şifresi için şifre politikası gevşetildi
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -34,10 +39,15 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+    options.SlidingExpiration = true;
 });
 
 builder.Services.AddScoped<IHizmetService, HizmetService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IAsiService, AsiService>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
 
 var app = builder.Build();
 
@@ -66,6 +76,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseStaticFiles();
 app.MapStaticAssets();
 
 app.MapControllerRoute(

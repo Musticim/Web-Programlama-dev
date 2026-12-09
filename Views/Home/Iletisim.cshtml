@@ -1,0 +1,60 @@
+@model AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Klinik ve İletişim";
+    var adres = Model.Klinik?.Adres ?? "Serdivan / Sakarya";
+    var haritaSorgu = Uri.EscapeDataString($"{Model.Klinik?.Ad} {adres}");
+}
+
+<div class="mb-4">
+    <div class="vk-eyebrow mb-1">Klinik Bilgileri</div>
+    <h2 class="font-serif fw-semibold mb-0">@(Model.Klinik?.Ad ?? "Sakarya VetKlinik")</h2>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="vk-card overflow-hidden h-100">
+            <img src="~/images/klinik-hero.jpg" alt="Klinik" class="vk-pet-img" />
+            <div class="p-4">
+                <h5 class="font-serif fw-semibold mb-3">İletişim &amp; Çalışma Saatleri</h5>
+                <div class="mb-3">
+                    <div class="text-muted small">Adres</div>
+                    <div class="fw-semibold">@adres</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Telefon</div>
+                    <div class="fw-semibold">@(Model.Klinik?.Telefon ?? "-")</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Çalışma Saatleri</div>
+                    <div class="fw-semibold">
+                        @(Model.Klinik != null ? $"{Model.Klinik.AcilisSaati.ToString(@"hh\:mm")} - {Model.Klinik.KapanisSaati.ToString(@"hh\:mm")}" : "-")
+                    </div>
+                </div>
+                <div class="pt-3 border-top d-flex justify-content-between text-muted small">
+                    <span>@Model.Hizmetler.Count farklı hizmet</span>
+                    <span>@Model.Veterinerler.Count uzman hekim</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="vk-card overflow-hidden h-100 d-flex flex-column">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--vk-border) !important;">
+                <h5 class="font-serif fw-semibold mb-0">Konum</h5>
+                <a href="https://maps.google.com/?q=@haritaSorgu" target="_blank" rel="noopener" class="small text-decoration-none">
+                    Haritada aç &rarr;
+                </a>
+            </div>
+            <div class="flex-grow-1" style="min-height: 360px;">
+                <iframe title="Klinik Konumu"
+                        width="100%"
+                        height="100%"
+                        style="border:0; min-height: 360px;"
+                        loading="lazy"
+                        src="https://maps.google.com/maps?q=@haritaSorgu&t=&z=13&ie=UTF8&iwloc=&output=embed">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>

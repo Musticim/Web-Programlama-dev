@@ -1,56 +1,194 @@
+@model AnaSayfaViewModel
 @{
     ViewData["Title"] = "Ana Sayfa";
+
+    string BasHarfler(string adSoyad)
+    {
+        var parcalar = adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(p => !p.Equals("Dr.", StringComparison.OrdinalIgnoreCase))
+            .Take(2)
+            .Select(p => char.ToUpper(p[0]));
+        var sonuc = string.Concat(parcalar);
+        return string.IsNullOrEmpty(sonuc) ? "VH" : sonuc;
+    }
 }
 
-<div class="p-4 mb-4 bg-light rounded-3 border">
-    <h1 class="display-6">VetKlinik'e Hoş Geldiniz</h1>
-    <p class="lead mb-3">
-        Evcil hayvanlarınızın muayene, aşı takibi ve veteriner randevularını tek yerden yönetebilirsiniz.
-    </p>
-
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <p class="mb-0 text-success">
-            Oturumunuz açık (@User.Identity.Name). Modüller geliştirildikçe üst menüden erişebileceksiniz.
+<section class="row align-items-center g-4 g-lg-5 mb-5">
+    <div class="col-lg-6">
+        <div class="vk-eyebrow mb-2">
+            @(Model.Klinik?.Ad ?? "Sakarya VetKlinik") &middot; @(Model.Klinik?.Adres ?? "Serdivan / Sakarya")
+        </div>
+        <h1 class="vk-hero-title mb-3">
+            Dostlarınız için düzenli muayene ve aşı takibi.
+        </h1>
+        <p class="text-muted fs-6 lh-lg mb-4">
+            Evcil hayvanlarınızın sağlık geçmişini, yaklaşan aşı tarihlerini ve uygun veteriner hekim randevularını tek yerden kolayca takip edebilirsiniz.
         </p>
-    }
-    else
-    {
-        <p class="mb-2">Randevu almak ve evcil hayvanlarınızı kaydetmek için giriş yapın veya üye olun.</p>
-        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-primary me-2">Giriş Yap</a>
-        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-secondary">Kayıt Ol</a>
-    }
-</div>
 
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Randevu Al</h5>
-                <p class="card-text text-muted">
-                    Hizmet ve uygun veteriner hekimi seçerek çakışmasız randevu oluşturma modülü (yakında).
-                </p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            @if (User.IsInRole(Roller.Admin))
+            {
+                <a asp-controller="Admin" asp-action="Index" class="btn btn-primary px-4 py-2">Yönetim Paneli</a>
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-primary px-4 py-2">Randevular</a>
+            }
+            else if (User.IsInRole(Roller.Veteriner))
+            {
+                <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-primary px-4 py-2">Hekim Paneli</a>
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-primary px-4 py-2">Randevularım</a>
+            }
+            else if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Randevu" asp-action="Al" class="btn btn-primary px-4 py-2">Randevu Al</a>
+                <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-primary px-4 py-2">Evcil Hayvanlarım</a>
+            }
+            else
+            {
+                <a asp-controller="Hesap" asp-action="Giris" class="btn btn-primary px-4 py-2">Giriş Yap</a>
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-primary px-4 py-2">Üye Ol</a>
+            }
+        </div>
+
+        @if (Model.Klinik != null)
+        {
+            <div class="vk-hero-meta d-flex flex-wrap gap-4">
+                <div>
+                    <span class="d-block small text-muted">Çalışma Saatleri</span>
+                    <strong class="text-dark">@Model.Klinik.AcilisSaati.ToString(@"hh\:mm") - @Model.Klinik.KapanisSaati.ToString(@"hh\:mm")</strong>
+                </div>
+                <div>
+                    <span class="d-block small text-muted">Telefon</span>
+                    <strong class="text-dark">@Model.Klinik.Telefon</strong>
+                </div>
+                <div>
+                    <span class="d-block small text-muted">Klinik</span>
+                    <strong class="text-dark">@Model.Hizmetler.Count hizmet &middot; @Model.Veterinerler.Count hekim</strong>
+                </div>
             </div>
+        }
+    </div>
+
+    <div class="col-lg-6">
+        <img src="~/images/klinik-hero.jpg"
+             alt="Sakarya VetKlinik veteriner muayenesi"
+             class="vk-hero-img" />
+    </div>
+</section>
+
+<section class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="vk-step">
+            <span class="vk-step-num">01</span>
+            <h5 class="font-serif fw-semibold mb-2">Evcil Hayvan Profili</h5>
+            <p class="text-muted small mb-2">
+                Tür, ırk, doğum tarihi ve kilo bilgilerini kaydederek her dostunuz için düzenli bir hasta kartı oluşturun.
+            </p>
+            @if (User.Identity?.IsAuthenticated == true && !User.IsInRole(Roller.Veteriner))
+            {
+                <a asp-controller="EvcilHayvan" asp-action="Index" class="small fw-semibold text-decoration-none">
+                    Hayvanlara git &rarr;
+                </a>
+            }
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Evcil Hayvanlarım</h5>
-                <p class="card-text text-muted">
-                    Evcil hayvanlarınızın tür, ırk, doğum tarihi ve kilo bilgilerini yönetme ekranı (yakında).
-                </p>
-            </div>
+        <div class="vk-step">
+            <span class="vk-step-num">02</span>
+            <h5 class="font-serif fw-semibold mb-2">Aşı Takvimi</h5>
+            <p class="text-muted small mb-2">
+                Yapılan tüm aşıları kaydedin; yaklaşan veya geciken doz tarihlerini hayvan detay sayfasından izleyin.
+            </p>
+            @if (User.Identity?.IsAuthenticated == true && !User.IsInRole(Roller.Veteriner))
+            {
+                <a asp-controller="EvcilHayvan" asp-action="Index" class="small fw-semibold text-decoration-none">
+                    Aşı kayıtlarını gör &rarr;
+                </a>
+            }
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Aşı Takibi</h5>
-                <p class="card-text text-muted">
-                    Geçmiş aşı kayıtları ve yaklaşan aşı tarihlerinin takip edileceği bölüm (yakında).
-                </p>
-            </div>
+        <div class="vk-step">
+            <span class="vk-step-num">03</span>
+            <h5 class="font-serif fw-semibold mb-2">Çakışmasız Randevu</h5>
+            <p class="text-muted small mb-2">
+                Hizmet süresine ve hekimin güncel müsaitlik saatlerine göre çakışmasız çevrimiçi randevu oluşturun.
+            </p>
+            @if (User.IsInRole(Roller.Veteriner))
+            {
+                <a asp-controller="VeterinerPanel" asp-action="Index" class="small fw-semibold text-decoration-none">
+                    Hekim paneline git &rarr;
+                </a>
+            }
+            else if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Randevu" asp-action="Al" class="small fw-semibold text-decoration-none">
+                    Randevu al &rarr;
+                </a>
+            }
         </div>
     </div>
-</div>
+</section>
+
+@if (Model.Hizmetler.Any())
+{
+    <section id="hizmetler" class="mb-5">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <div>
+                <div class="vk-eyebrow mb-1">Hizmetler &amp; Ücretler</div>
+                <h2 class="h3 fw-semibold mb-0">Klinik Hizmetleri</h2>
+            </div>
+            <span class="text-muted small">@Model.Hizmetler.Count hizmet</span>
+        </div>
+
+        <div class="vk-card">
+            <div class="row g-0">
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <div class="col-md-6 vk-service-row d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <div class="fw-semibold">@h.Ad</div>
+                            <div class="text-muted small">
+                                @(string.IsNullOrWhiteSpace(h.Aciklama) ? "Klinik randevusu ile uygulanır." : h.Aciklama)
+                                &middot; @h.SureDakika dk
+                            </div>
+                        </div>
+                        <div class="vk-price">@h.Ucret.ToString("N2") TL</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Veterinerler.Any())
+{
+    <section id="hekimler" class="mb-2">
+        <div class="mb-3">
+            <div class="vk-eyebrow mb-1">Ekibimiz</div>
+            <h2 class="h3 fw-semibold mb-0">Veteriner Hekimlerimiz</h2>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var v in Model.Veterinerler)
+            {
+                var hizmetAdlari = string.Join(" · ",
+                    v.VeterinerHizmetler
+                        .Select(vh => vh.Hizmet?.Ad)
+                        .Where(ad => !string.IsNullOrWhiteSpace(ad)));
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="vk-card p-3 p-md-4 h-100 d-flex align-items-start gap-3">
+                        <div class="vk-avatar">@BasHarfler(v.AdSoyad)</div>
+                        <div>
+                            <h5 class="font-serif fw-semibold mb-1">@v.AdSoyad</h5>
+                            <div class="small fw-medium mb-2" style="color: var(--vk-terra);">@v.UzmanlikAlani</div>
+                            @if (!string.IsNullOrWhiteSpace(hizmetAdlari))
+                            {
+                                <div class="text-muted small">@hizmetAdlari</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

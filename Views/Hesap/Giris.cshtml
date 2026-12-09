@@ -3,42 +3,35 @@
     ViewData["Title"] = "Giriş Yap";
 }
 
-<div class="row justify-content-center mt-4">
+<div class="row justify-content-center mt-3">
     <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white">
-                <h4 class="mb-0">Giriş Yap</h4>
-            </div>
-            <div class="card-body">
-                <form asp-action="Giris" method="post">
-                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="vk-card p-4 p-md-5">
+            <h3 class="font-serif fw-semibold mb-1">Giriş Yap</h3>
+            <p class="text-muted small mb-4">VetKlinik hesabınızla oturum açın.</p>
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" placeholder="ornek@sakarya.edu.tr" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
-                    </div>
+            <form asp-action="Giris" method="post">
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                    <div class="mb-3">
-                        <label asp-for="Sifre" class="form-label"></label>
-                        <input asp-for="Sifre" class="form-control" />
-                        <span asp-validation-for="Sifre" class="text-danger small"></span>
-                    </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" placeholder="ornek@sakarya.edu.tr" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
 
-                    <div class="form-check mb-3">
-                        <input asp-for="BeniHatirla" class="form-check-input" />
-                        <label asp-for="BeniHatirla" class="form-check-label"></label>
-                    </div>
+                <div class="mb-4">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
-                </form>
+                <button type="submit" class="btn btn-primary w-100 py-2">Giriş Yap</button>
+            </form>
 
-                <hr />
-                <p class="text-center mb-0">
-                    Hesabın yok mu? <a asp-action="Kayit">Kayıt ol</a>
-                </p>
-            </div>
+            <hr class="my-4" />
+            <p class="text-center text-muted small mb-0">
+                Hesabın yok mu? <a asp-action="Kayit" class="fw-semibold text-decoration-none">Kayıt ol</a>
+            </p>
         </div>
     </div>
 </div>

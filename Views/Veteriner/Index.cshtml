@@ -1,61 +1,161 @@
 @model List<Veteriner>
 @{
     ViewData["Title"] = "Veteriner Hekimler";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+    int? seciliHizmetId = ViewBag.SeciliHizmetId as int?;
+    var uzmanlik = ViewBag.Uzmanlik as string;
+    var randevuSayilari = ViewBag.RandevuSayilari as Dictionary<int, int> ?? new Dictionary<int, int>();
+
+    string BasHarfler(string adSoyad)
+    {
+        var parcalar = adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(p => !p.Equals("Dr.", StringComparison.OrdinalIgnoreCase))
+            .Take(2)
+            .Select(p => char.ToUpper(p[0]));
+        var sonuc = string.Concat(parcalar);
+        return string.IsNullOrEmpty(sonuc) ? "VH" : sonuc;
+    }
+
+    string KisaGun(DayOfWeek gun) => gun switch
+    {
+        DayOfWeek.Monday => "Pzt",
+        DayOfWeek.Tuesday => "Sal",
+        DayOfWeek.Wednesday => "Çar",
+        DayOfWeek.Thursday => "Per",
+        DayOfWeek.Friday => "Cum",
+        DayOfWeek.Saturday => "Cmt",
+        DayOfWeek.Sunday => "Paz",
+        _ => gun.ToString()
+    };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Veteriner Hekimler</h2>
-    <a asp-action="Ekle" class="btn btn-success">Yeni Veteriner Ekle</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="font-serif fw-semibold mb-1">Veteriner Hekimler</h2>
+        <p class="text-muted small mb-0">Hekim kadrosu, uzmanlık alanları ve haftalık çalışma programlarını yönetin.</p>
+    </div>
+    <a asp-action="Ekle" class="btn btn-primary">Yeni Veteriner Ekle</a>
 </div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="vk-card p-3">
+            <div class="text-muted small">Listelenen Hekim</div>
+            <div class="h4 font-serif fw-bold mb-0">@Model.Count</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="vk-card p-3">
+            <div class="text-muted small">Klinik Hizmet Türü</div>
+            <div class="h4 font-serif fw-bold mb-0">@hizmetler.Count</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="vk-card p-3">
+            <div class="text-muted small">Toplam Çalışma Bloğu</div>
+            <div class="h4 font-serif fw-bold mb-0">@Model.Sum(v => v.Musaitlikler.Count)</div>
+        </div>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="vk-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="hizmetId" class="form-label small text-muted mb-1">Hizmete Göre Filtrele</label>
+            <select name="hizmetId" id="hizmetId" class="form-select form-select-sm">
+                <option value="">Tüm Hizmetler</option>
+                @foreach (var h in hizmetler)
+                {
+                    <option value="@h.Id" selected="@(seciliHizmetId == h.Id ? "selected" : null)">@h.Ad</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label for="uzmanlik" class="form-label small text-muted mb-1">Uzmanlık Alanı Ara</label>
+            <input type="text" name="uzmanlik" id="uzmanlik" value="@uzmanlik" class="form-control form-control-sm" placeholder="Örn: Cerrahi, Dahiliye" />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filtrele</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Temizle</a>
+        </div>
+    </div>
+</form>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">Henüz kayıtlı veteriner hekim bulunmamaktadır.</div>
+    <div class="alert alert-info">Kriterlere uygun veteriner hekim bulunmamaktadır.</div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-            <thead>
-                <tr>
-                    <th>Ad Soyad</th>
-                    <th>Uzmanlık Alanı</th>
-                    <th>E-posta</th>
-                    <th>Verebildiği Hizmetler</th>
-                    <th class="text-end">İşlemler</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var v in Model)
-                {
-                    <tr>
-                        <td class="fw-semibold">@v.AdSoyad</td>
-                        <td>@v.UzmanlikAlani</td>
-                        <td>@v.Email</td>
-                        <td>
-                            @if (!v.VeterinerHizmetler.Any())
+    <div class="row g-3">
+        @foreach (var v in Model)
+        {
+            int aktifRandevu = randevuSayilari.TryGetValue(v.Id, out var rSayi) ? rSayi : 0;
+            var siraliMusaitlik = v.Musaitlikler
+                .OrderBy(m => GunYardimcisi.SiraNo(m.Gun))
+                .ThenBy(m => m.BaslangicSaati)
+                .ToList();
+
+            <div class="col-lg-6">
+                <div class="vk-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="vk-avatar">@BasHarfler(v.AdSoyad)</div>
+                            <div>
+                                <h5 class="font-serif fw-semibold mb-0">@v.AdSoyad</h5>
+                                <div class="small fw-medium" style="color: var(--vk-terra);">@v.UzmanlikAlani</div>
+                                <div class="text-muted small mt-1">
+                                    @v.Email @(!string.IsNullOrWhiteSpace(v.Telefon) ? $"· {v.Telefon}" : "")
+                                </div>
+                            </div>
+                        </div>
+                        <span class="badge bg-light text-dark border">@aktifRandevu aktif randevu</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small mb-1">Verebildiği Hizmetler</div>
+                        @if (!v.VeterinerHizmetler.Any())
+                        {
+                            <span class="text-muted small">Hizmet atanmamış</span>
+                        }
+                        else
+                        {
+                            @foreach (var vh in v.VeterinerHizmetler)
                             {
-                                <span class="text-muted small">Hizmet atanmamış</span>
+                                <span class="badge bg-light text-secondary border me-1 mb-1">@vh.Hizmet?.Ad</span>
                             }
-                            else
-                            {
-                                @foreach (var vh in v.VeterinerHizmetler)
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small mb-1">Haftalık Müsaitlik</div>
+                        @if (!siraliMusaitlik.Any())
+                        {
+                            <span class="text-muted small">Çalışma saati girilmemiş</span>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var m in siraliMusaitlik)
                                 {
-                                    <span class="badge bg-secondary me-1">@vh.Hizmet?.Ad</span>
+                                    <span class="badge bg-light text-dark border fw-normal">
+                                        @KisaGun(m.Gun) @m.BaslangicSaati.ToString(@"hh\:mm")-@m.BitisSaati.ToString(@"hh\:mm")
+                                    </span>
                                 }
-                            }
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a asp-action="Musaitlikler" asp-route-id="@v.Id" class="btn btn-sm btn-outline-info">Müsaitlikler</a>
-                            <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                            <form asp-action="Sil" asp-route-id="@v.Id" method="post" class="d-inline"
-                                  onsubmit="return confirm('Bu veteriner hekimi ve hesabını silmek istediğinize emin misiniz?');">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2" style="border-color: #f0ece4 !important;">
+                        <a asp-action="Musaitlikler" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Müsaitlikler</a>
+                        <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="Sil" asp-route-id="@v.Id" method="post" class="d-inline ms-auto"
+                              onsubmit="return confirm('Bu veteriner hekimi ve hesabını silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 }

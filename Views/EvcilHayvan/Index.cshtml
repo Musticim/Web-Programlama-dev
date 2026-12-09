@@ -1,0 +1,99 @@
+@model List<EvcilHayvan>
+@{
+    ViewData["Title"] = User.IsInRole(Roller.Admin) ? "Evcil Hayvanlar" : "Evcil Hayvanlarım";
+    bool adminMi = User.IsInRole(Roller.Admin);
+    var turler = ViewBag.Turler as List<string> ?? new List<string>();
+    var seciliTur = ViewBag.SeciliTur as string;
+    int toplamSayi = ViewBag.ToplamSayi is int s ? s : Model.Count;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="font-serif fw-semibold mb-1">@ViewData["Title"]</h2>
+        <p class="text-muted small mb-0">Kayıtlı dostlarınızı, aşı durumlarını ve sağlık geçmişini yönetin.</p>
+    </div>
+    <a asp-action="Ekle" class="btn btn-primary">Yeni Evcil Hayvan Ekle</a>
+</div>
+
+@if (turler.Any())
+{
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Index" class="vk-filter-pill @(string.IsNullOrWhiteSpace(seciliTur) ? "active" : "")">
+            Tümü (@toplamSayi)
+        </a>
+        @foreach (var tur in turler)
+        {
+            <a asp-action="Index" asp-route-tur="@tur"
+               class="vk-filter-pill @(string.Equals(seciliTur, tur, StringComparison.CurrentCultureIgnoreCase) ? "active" : "")">
+                @tur
+            </a>
+        }
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="vk-card p-4 text-center">
+        <p class="text-muted mb-3">Henüz kayıtlı bir evcil hayvan bulunmamaktadır.</p>
+        <a asp-action="Ekle" class="btn btn-primary btn-sm">İlk Kaydı Oluştur</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var h in Model)
+        {
+            <div class="col">
+                <div class="vk-card overflow-hidden h-100 d-flex flex-column">
+                    @if (!string.IsNullOrEmpty(h.FotografYolu))
+                    {
+                        <img src="@h.FotografYolu" alt="@h.Ad" class="vk-pet-img" />
+                    }
+                    else
+                    {
+                        <div class="vk-pet-placeholder">
+                            <i class="bi bi-heart"></i>
+                        </div>
+                    }
+
+                    <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h5 class="font-serif fw-semibold mb-0">@h.Ad</h5>
+                            <span class="badge bg-light text-dark border">@h.Asilar.Count aşı</span>
+                        </div>
+                        <div class="small mb-3" style="color: var(--vk-terra);">
+                            @h.Tur @(!string.IsNullOrWhiteSpace(h.Irk) ? $"· {h.Irk}" : "")
+                        </div>
+
+                        <div class="row g-2 small text-muted mb-3">
+                            <div class="col-6">
+                                <span class="d-block">Doğum Tarihi</span>
+                                <strong class="text-dark">@h.DogumTarihi.ToString("dd.MM.yyyy")</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="d-block">Kilo</span>
+                                <strong class="text-dark">@h.Kilo.ToString("N1") kg</strong>
+                            </div>
+                            @if (adminMi)
+                            {
+                                <div class="col-12">
+                                    <span class="d-block">Sahip</span>
+                                    <strong class="text-dark">@(h.Sahip?.AdSoyad ?? "-")</strong>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2" style="border-color: #f0ece4 !important;">
+                            <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-primary flex-grow-1">Detay &amp; Aşılar</a>
+                            <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Sil" asp-route-id="@h.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu evcil hayvan kaydını silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

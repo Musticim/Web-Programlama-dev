@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.Services;
 using VetKlinik.ViewModels;
@@ -11,16 +13,32 @@ public class VeterinerController : Controller
 {
     private readonly IVeterinerService _veterinerService;
     private readonly IHizmetService _hizmetService;
+    private readonly VetKlinikContext _context;
 
-    public VeterinerController(IVeterinerService veterinerService, IHizmetService hizmetService)
+    public VeterinerController(
+        IVeterinerService veterinerService,
+        IHizmetService hizmetService,
+        VetKlinikContext context)
     {
         _veterinerService = veterinerService;
         _hizmetService = hizmetService;
+        _context = context;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? hizmetId = null, string? uzmanlik = null)
     {
-        var veterinerler = await _veterinerService.TumunuGetirAsync();
+        var veterinerler = await _veterinerService.TumunuGetirAsync(hizmetId, uzmanlik);
+
+        ViewBag.Hizmetler = await _hizmetService.TumunuGetirAsync();
+        ViewBag.SeciliHizmetId = hizmetId;
+        ViewBag.Uzmanlik = uzmanlik;
+
+        ViewBag.RandevuSayilari = await _context.Randevular
+            .AsNoTracking()
+            .Where(r => r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+            .GroupBy(r => r.VeterinerId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
         return View(veterinerler);
     }
 
@@ -150,7 +168,11 @@ public class VeterinerController : Controller
     {
         if (!ModelState.IsValid)
         {
-            TempData["Hata"] = "Lütfen geçerli bir gün ve saat aralığı giriniz.";
+            var ilkHata = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m));
+            TempData["Hata"] = ilkHata ?? "Lütfen geçerli bir gün ve saat aralığı giriniz.";
             return RedirectToAction(nameof(Musaitlikler), new { id = model.VeterinerId });
         }
 

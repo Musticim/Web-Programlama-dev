@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
@@ -11,10 +12,12 @@ namespace VetKlinik.Controllers;
 public class AdminController : Controller
 {
     private readonly VetKlinikContext _context;
+    private readonly IRandevuService _randevuService;
 
-    public AdminController(VetKlinikContext context)
+    public AdminController(VetKlinikContext context, IRandevuService randevuService)
     {
         _context = context;
+        _randevuService = randevuService;
     }
 
     public async Task<IActionResult> Index()
@@ -30,7 +33,18 @@ public class AdminController : Controller
             VeterinerSayisi = await _context.Veterinerler.CountAsync(),
             EvcilHayvanSayisi = await _context.EvcilHayvanlar.CountAsync(),
             ToplamRandevuSayisi = await _context.Randevular.CountAsync(),
-            BekleyenRandevuSayisi = await _context.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor)
+            BekleyenRandevuSayisi = await _context.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor),
+            HizmetRaporu = await _randevuService.HizmetCiroRaporuGetirAsync(),
+            SonBekleyenRandevular = await _context.Randevular
+                .AsNoTracking()
+                .Include(r => r.EvcilHayvan)
+                    .ThenInclude(h => h!.Sahip)
+                .Include(r => r.Hizmet)
+                .Include(r => r.Veteriner)
+                .Where(r => r.Durum == RandevuDurumu.Bekliyor)
+                .OrderBy(r => r.TarihSaat)
+                .Take(5)
+                .ToListAsync()
         };
 
         return View(model);
@@ -45,6 +59,7 @@ public class AdminController : Controller
             return NotFound();
         }
 
+        await KlinikOzetYukleAsync();
         var model = new KlinikDuzenleViewModel
         {
             Id = klinik.Id,
@@ -64,6 +79,7 @@ public class AdminController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await KlinikOzetYukleAsync();
             return View(model);
         }
 
@@ -71,6 +87,19 @@ public class AdminController : Controller
         if (klinik == null)
         {
             return NotFound();
+        }
+
+        var musaitlikler = await _context.VeterinerMusaitlikler
+            .AsNoTracking()
+            .Where(m => m.Veteriner != null && m.Veteriner.KlinikId == klinik.Id)
+            .ToListAsync();
+
+        if (musaitlikler.Any(m => m.BaslangicSaati < model.AcilisSaati || m.BitisSaati > model.KapanisSaati))
+        {
+            ModelState.AddModelError(string.Empty,
+                "Mevcut veteriner müsaitlik saatleri yeni klinik çalışma saatlerinin dışında kalıyor. Önce ilgili hekim müsaitliklerini güncelleyin.");
+            await KlinikOzetYukleAsync();
+            return View(model);
         }
 
         klinik.Ad = model.Ad.Trim();
@@ -81,6 +110,13 @@ public class AdminController : Controller
 
         await _context.SaveChangesAsync();
         TempData["Mesaj"] = "Klinik bilgileri güncellendi.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Klinik));
+    }
+
+    private async Task KlinikOzetYukleAsync()
+    {
+        ViewBag.HizmetSayisi = await _context.Hizmetler.CountAsync();
+        ViewBag.VeterinerSayisi = await _context.Veterinerler.CountAsync();
+        ViewBag.RandevuSayisi = await _context.Randevular.CountAsync();
     }
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VetKlinik.Validation;
 
 namespace VetKlinik.Models;
 
@@ -10,6 +11,7 @@ public class AsiKaydi : IValidatableObject
     [StringLength(100)]
     public string AsiAdi { get; set; } = string.Empty;
 
+    [GecmisTarih(ErrorMessage = "Aşının yapıldığı tarih bugünden ileri olamaz.")]
     public DateOnly YapildigiTarih { get; set; }
     public DateOnly? SonrakiDozTarihi { get; set; }
 

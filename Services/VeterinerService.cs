@@ -31,15 +31,20 @@ public class VeterinerService : IVeterinerService
             sorgu = sorgu.Where(v => v.VeterinerHizmetler.Any(vh => vh.HizmetId == hizmetId.Value));
         }
 
-        if (!string.IsNullOrWhiteSpace(uzmanlik))
-        {
-            var aranan = uzmanlik.Trim().ToLower();
-            sorgu = sorgu.Where(v => v.UzmanlikAlani.ToLower().Contains(aranan));
-        }
-
-        return await sorgu
+        var liste = await sorgu
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
+
+        // SQLite Türkçe büyük/küçük harf dönüşümü yapmadığı için uzmanlık filtresi C# tarafında uygulanır
+        if (!string.IsNullOrWhiteSpace(uzmanlik))
+        {
+            var aranan = uzmanlik.Trim();
+            liste = liste
+                .Where(v => v.UzmanlikAlani.Contains(aranan, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+        }
+
+        return liste;
     }
 
     public async Task<Veteriner?> DetayGetirAsync(int id)
@@ -100,9 +105,17 @@ public class VeterinerService : IVeterinerService
             veteriner.VeterinerHizmetler.Add(new VeterinerHizmet { HizmetId = hizmetId });
         }
 
-        _context.Veterinerler.Add(veteriner);
-        await _context.SaveChangesAsync();
-        return IslemSonucu.Tamam();
+        try
+        {
+            _context.Veterinerler.Add(veteriner);
+            await _context.SaveChangesAsync();
+            return IslemSonucu.Tamam();
+        }
+        catch
+        {
+            await _userManager.DeleteAsync(kullanici);
+            throw;
+        }
     }
 
     public async Task<IslemSonucu> GuncelleAsync(int id, VeterinerDuzenleViewModel model)
@@ -253,6 +266,24 @@ public class VeterinerService : IVeterinerService
         if (kayit == null)
         {
             return IslemSonucu.Hata("Müsaitlik kaydı bulunamadı.");
+        }
+
+        var aktifRandevular = await _context.Randevular
+            .AsNoTracking()
+            .Where(r => r.VeterinerId == veterinerId
+                && r.TarihSaat > DateTime.Now
+                && r.Durum != RandevuDurumu.Reddedildi
+                && r.Durum != RandevuDurumu.IptalEdildi)
+            .ToListAsync();
+
+        bool bagliRandevuVar = aktifRandevular.Any(r =>
+            r.TarihSaat.DayOfWeek == kayit.Gun &&
+            r.TarihSaat.TimeOfDay < kayit.BitisSaati &&
+            r.BitisSaat.TimeOfDay > kayit.BaslangicSaati);
+
+        if (bagliRandevuVar)
+        {
+            return IslemSonucu.Hata("Bu müsaitlik saatine bağlı aktif randevular bulunduğu için silinemez.");
         }
 
         _context.VeterinerMusaitlikler.Remove(kayit);

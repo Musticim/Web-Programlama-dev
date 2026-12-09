@@ -104,6 +104,7 @@ public class HesapController : Controller
             var rolSonuc = await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
             if (!rolSonuc.Succeeded)
             {
+                await _userManager.DeleteAsync(kullanici);
                 foreach (var hata in rolSonuc.Errors)
                 {
                     ModelState.AddModelError(string.Empty, hata.Description);

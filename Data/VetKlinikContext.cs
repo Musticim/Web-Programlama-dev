@@ -71,10 +71,6 @@ public class VetKlinikContext : IdentityDbContext<ApplicationUser>
             .HasIndex(v => v.KullaniciId)
             .IsUnique();
 
-        builder.Entity<ApplicationUser>()
-            .HasIndex(u => u.McpApiAnahtari)
-            .IsUnique();
-
         builder.Entity<VeterinerMusaitlik>()
             .HasIndex(m => new { m.VeterinerId, m.Gun, m.BaslangicSaati })
             .IsUnique();

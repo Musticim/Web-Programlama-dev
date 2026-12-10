@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -41,6 +42,66 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
     options.SlidingExpiration = true;
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBasicAuthenticationHandler>("Basic", null);
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("McpPolicy", policy =>
+    {
+        policy.AddAuthenticationSchemes("Basic", IdentityConstants.ApplicationScheme);
+        policy.RequireAuthenticatedUser();
+    })
+    .AddPolicy("ApiPolicy", policy =>
+    {
+        policy.AddAuthenticationSchemes("Basic", IdentityConstants.ApplicationScheme);
+        policy.RequireAuthenticatedUser();
+    })
+    .AddPolicy("AdminApiPolicy", policy =>
+    {
+        policy.AddAuthenticationSchemes("Basic", IdentityConstants.ApplicationScheme);
+        policy.RequireRole(Roller.Admin);
+    });
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("McpCors", policy =>
+    {
+        policy.SetIsOriginAllowed(origin =>
+            {
+                if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                    return false;
+                return uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+                    || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase);
+            })
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials()
+            .WithExposedHeaders("Mcp-Session-Id");
+    });
 });
 
 builder.Services.AddScoped<IHizmetService, HizmetService>();
@@ -48,6 +109,13 @@ builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiService, AsiService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options =>
+    {
+        options.Stateless = true;
+    })
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -68,10 +136,11 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
 app.UseRouting();
+app.UseCors();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -83,5 +152,9 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id:int?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp")
+    .RequireAuthorization("McpPolicy")
+    .RequireCors("McpCors");
 
 app.Run();

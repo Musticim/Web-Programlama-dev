@@ -9,14 +9,14 @@
 
 Bu proje, Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10) kullanılarak geliştirilen bir Veteriner Kliniği Randevu ve Hasta Takip Sistemidir.
 
-Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık alanları ve çalışma saatleri, hayvan sahiplerinin evcil hayvan ve aşı kayıtları ile çakışma kontrollü randevu süreçleri yönetilebilmektedir. Ayrıca sistemdeki temel işlevlerin dışarıdan erişilebilmesi için REST API ve Model Context Protocol (MCP) sunucusu da projeye dahil edilecektir.
+Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık alanları ve çalışma saatleri, hayvan sahiplerinin evcil hayvan ve aşı kayıtları ile çakışma kontrollü randevu süreçleri yönetilebilmektedir. Ayrıca sistemdeki temel işlevlerin dışarıdan erişilebilmesi için DTO tabanlı REST API uçları ve Model Context Protocol (MCP) sunucusu projeye dahil edilmiştir.
 
 ### Kullanılan Teknolojiler
 
 - ASP.NET Core MVC (.NET 10 LTS)
 - Entity Framework Core (Code First, Migration) ve LINQ
 - SQLite
-- ASP.NET Core Identity (Rol bazlı yetkilendirme)
+- ASP.NET Core Identity (Rol bazlı yetkilendirme: `Admin`, `Veteriner`, `Uye`)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 - ModelContextProtocol.AspNetCore (MCP Sunucusu)
 
@@ -33,16 +33,170 @@ Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık
 
 ## Veritabanı Modeli (ER Diyagramı)
 
-Geliştirme sürecinde eklenecektir.
+```mermaid
+erDiagram
+    AspNetUsers ||--o{ EvcilHayvanlar : "sahip olur"
+    AspNetUsers |o--o| Veterinerler : "hesabi"
+    Klinikler ||--o{ Hizmetler : "sunar"
+    Klinikler ||--o{ Veterinerler : "calistirir"
+    Veterinerler ||--o{ VeterinerHizmetler : "verebilir"
+    Hizmetler ||--o{ VeterinerHizmetler : "atanir"
+    Veterinerler ||--o{ VeterinerMusaitlikler : "calisma saatleri"
+    EvcilHayvanlar ||--o{ AsiKayitlari : "asi gecmisi"
+    EvcilHayvanlar ||--o{ Randevular : "randevu alir"
+    Veterinerler ||--o{ Randevular : "muayene eder"
+    Hizmetler ||--o{ Randevular : "icerdigi hizmet"
 
-## Ekran Görüntüleri
-
-Geliştirme sürecinde eklenecektir.
+    AspNetUsers {
+        string Id PK
+        string Email
+        string AdSoyad
+        string PhoneNumber
+    }
+    Klinikler {
+        int Id PK
+        string Ad
+        string Adres
+        string Telefon
+        time AcilisSaati
+        time KapanisSaati
+    }
+    Hizmetler {
+        int Id PK
+        string Ad
+        string Aciklama
+        int SureDakika
+        decimal Ucret
+        int KlinikId FK
+    }
+    Veterinerler {
+        int Id PK
+        string AdSoyad
+        string UzmanlikAlani
+        string Telefon
+        string Email
+        string KullaniciId FK
+        int KlinikId FK
+    }
+    VeterinerHizmetler {
+        int VeterinerId PK,FK
+        int HizmetId PK,FK
+    }
+    VeterinerMusaitlikler {
+        int Id PK
+        int VeterinerId FK
+        int Gun
+        time BaslangicSaati
+        time BitisSaati
+    }
+    EvcilHayvanlar {
+        int Id PK
+        string Ad
+        string Tur
+        string Irk
+        date DogumTarihi
+        double Kilo
+        string FotografYolu
+        string SahipId FK
+    }
+    AsiKayitlari {
+        int Id PK
+        string AsiAdi
+        date YapildigiTarih
+        date SonrakiDozTarihi
+        string Notlar
+        int EvcilHayvanId FK
+    }
+    Randevular {
+        int Id PK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        datetime TarihSaat
+        int SureDakika
+        decimal Ucret
+        int Durum
+        string MuayeneNotu
+    }
+```
 
 ## REST API Uçları
 
-Geliştirme sürecinde eklenecektir.
+REST API uçları entity yerine DTO modelleri döndürür, LINQ sorguları ile filtreleme yapar ve uygun HTTP durum kodlarını (`200`, `201`, `400`, `401`, `403`, `404`) kullanır. Yetkili uçlar oturum çerezi veya `Authorization: Basic <base64(email:sifre)>` ile doğrulanır.
+
+| Metot | Uç Nokta | Yetki | Açıklama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/veterinerler?hizmetId=&uzmanlik=` | Herkese Açık | Veteriner hekimleri hizmet ve uzmanlık filtresiyle DTO olarak listeler (`200`). |
+| `GET` | `/api/veterinerler/{id}` | Herkese Açık | Tek veteriner detayını getirir (`200` / `404`). |
+| `GET` | `/api/randevular/uygun-saatler?hizmetId=&tarih=&veterinerId=` | Herkese Açık | Tarih (`YYYY-MM-DD`) ve hizmete göre boş saatleri döndürür (`200` / `400` / `404`). |
+| `GET` | `/api/evcilhayvanlar/{id}/asilar` | `ApiPolicy` (Sahip / Admin) | Evcil hayvanın gecikmiş, gelecek ve tüm aşı takvimini döndürür (`200` / `401` / `403` / `404`). |
+| `GET` | `/api/randevular/{id}` | `ApiPolicy` (Sahip / İlgili Hekim / Admin) | Randevu detayını DTO olarak döndürür (`200` / `401` / `403` / `404`). |
+| `POST` | `/api/randevular` | `ApiPolicy` (Üye / Admin) | Çakışma ve müsaitlik kontrolüyle `Bekliyor` durumunda randevu oluşturur (`201` / `400` / `401` / `403` / `404`). |
+| `GET` | `/api/raporlar/hizmet-ciro` | `AdminApiPolicy` (`Admin`) | Onaylı ve tamamlanan randevular üzerinden hizmet bazlı ciro raporu döndürür (`200` / `401` / `403`). |
+
+### Örnek İstek ve Cevaplar
+
+**1. Uygun saatleri sorgulama (`GET /api/randevular/uygun-saatler?hizmetId=1&tarih=2026-12-16`) — `200 OK`:**
+
+```json
+[
+  {
+    "veterinerId": 1,
+    "veterinerAdSoyad": "Dr. Ayşe Yılmaz",
+    "uzmanlikAlani": "Dahiliye ve Aşılama",
+    "bosSaatler": ["09:00", "09:30", "10:00", "10:30", "11:00", "14:00", "14:30"]
+  }
+]
+```
+
+**2. Randevu oluşturma (`POST /api/randevular`) — `201 Created`:**
+
+```json
+// İstek gövdesi
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "tarihSaat": "2026-12-16T14:00:00"
+}
+```
+
+```json
+// Yanıt (201 Created)
+{
+  "id": 12,
+  "evcilHayvanId": 1,
+  "evcilHayvanAdi": "Pamuk",
+  "hizmetId": 1,
+  "hizmetAdi": "Genel Muayene",
+  "veterinerId": 1,
+  "veterinerAdSoyad": "Dr. Ayşe Yılmaz",
+  "tarihSaat": "2026-12-16T14:00",
+  "sureDakika": 30,
+  "ucret": 500,
+  "durum": "Bekliyor",
+  "muayeneNotu": null
+}
+```
 
 ## MCP Sunucusu ve Araçları
 
-Geliştirme sürecinde eklenecektir.
+Uygulama `ModelContextProtocol.AspNetCore` kullanılarak `/mcp` adresinde Streamable HTTP tabanlı bir MCP sunucusu sunar. Tüm araçlar mevcut MVC ve REST API katmanıyla aynı servis arayüzlerini (`IHizmetService`, `IEvcilHayvanService`, `IRandevuService`, `IAsiService`) kullanır ve `McpPolicy` (`Basic` kimlik doğrulama veya Identity oturumu) ile korunur; her kullanıcı yalnızca kendi evcil hayvan verilerine erişebilir.
+
+| Araç Adı | Tür | Parametreler | Açıklama |
+| :--- | :--- | :--- | :--- |
+| `evcil_hayvanlarim` | Okuma | - | Oturum açmış kullanıcının hayvanlarını (Admin için tüm hayvanları) ID ve özet bilgilerle listeler. |
+| `hizmetleri_listele` | Okuma | - | Klinikte sunulan hizmetleri, süre ve ücret bilgileriyle döndürür. |
+| `uygun_saatler` | Okuma | `hizmetId`, `tarih` (`YYYY-MM-DD`), `veterinerId?` | Seçilen tarih ve hizmet için müsait hekimleri ve boş saatleri döndürür. |
+| `asi_takvimi` | Okuma | `hayvanAdi?`, `evcilHayvanId?` | Hayvanın bir sonraki aşısını, gecikmiş ve gelecek aşılarını getirir. |
+| `randevu_olustur` | Yazma | `hizmetId`, `veterinerId`, `tarihSaat` (`YYYY-MM-DDTHH:mm`), `hayvanAdi?`, `evcilHayvanId?` | `Bekliyor` durumunda randevu oluşturur; çakışma veya yetki hatasında nedenini açıklar. |
+
+### MCP Inspector Bağlantısı
+
+- **Transport Type:** `Streamable HTTP`
+- **URL:** `http://localhost:5165/mcp`
+- **Authentication Header:** `Authorization: Basic <base64(email:sifre)>`
+
+## Ekran Görüntüleri
+
+Uygulama ve MCP Inspector ekran görüntüleri son düzenlemeler tamamlandıktan sonra eklenecektir.

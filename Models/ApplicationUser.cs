@@ -9,8 +9,5 @@ public class ApplicationUser : IdentityUser
     [StringLength(100)]
     public string AdSoyad { get; set; } = string.Empty;
 
-    [StringLength(100)]
-    public string? McpApiAnahtari { get; set; }
-
     public List<EvcilHayvan> EvcilHayvanlar { get; set; } = new();
 }

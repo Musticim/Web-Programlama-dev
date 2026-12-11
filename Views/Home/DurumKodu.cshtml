@@ -1,0 +1,24 @@
+@{
+    int kod = ViewBag.DurumKodu is int k ? k : 404;
+    ViewData["Title"] = kod == 404 ? "Sayfa Bulunamadı" : $"Hata ({kod})";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="vk-card p-4 p-md-5 text-center">
+            <div class="vk-eyebrow mb-2">Durum Kodu: @kod</div>
+            <h2 class="font-serif fw-semibold mb-2">
+                @(kod == 404 ? "Aradığınız Sayfa Bulunamadı" : "İstek İşlenemedi")
+            </h2>
+            <p class="text-muted mb-4">
+                @(kod == 404
+                    ? "Aradığınız sayfa taşınmış, silinmiş veya adresi hatalı girilmiş olabilir."
+                    : "İsteğiniz sırasında beklenmeyen bir durum oluştu.")
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
+                <a asp-controller="Home" asp-action="Iletisim" class="btn btn-outline-secondary px-4">Klinik &amp; İletişim</a>
+            </div>
+        </div>
+    </div>
+</div>

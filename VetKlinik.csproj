@@ -20,4 +20,11 @@
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="VetKlinik.Tests\**" />
+    <Content Remove="VetKlinik.Tests\**" />
+    <EmbeddedResource Remove="VetKlinik.Tests\**" />
+    <None Remove="VetKlinik.Tests\**" />
+  </ItemGroup>
+
 </Project>

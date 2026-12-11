@@ -11,6 +11,8 @@ Bu proje, Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NE
 
 Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık alanları ve çalışma saatleri, hayvan sahiplerinin evcil hayvan ve aşı kayıtları ile çakışma kontrollü randevu süreçleri yönetilebilmektedir. Ayrıca sistemdeki temel işlevlerin dışarıdan erişilebilmesi için DTO tabanlı REST API uçları ve Model Context Protocol (MCP) sunucusu projeye dahil edilmiştir.
 
+Üyeler ana sayfada ve evcil hayvan listesinde yaklaşan / gecikmiş aşı hatırlatmalarını görür. Ana sayfadaki hekim filtresi ve Admin panelindeki ciro özeti, REST API uçlarını (`/api/veterinerler`, `/api/raporlar/hizmet-ciro`) JavaScript `fetch` ile kullanarak sayfa yenilenmeden güncellenir.
+
 ### Kullanılan Teknolojiler
 
 - ASP.NET Core MVC (.NET 10 LTS)
@@ -19,6 +21,15 @@ Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık
 - ASP.NET Core Identity (Rol bazlı yetkilendirme: `Admin`, `Veteriner`, `Uye`)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 - ModelContextProtocol.AspNetCore (MCP Sunucusu)
+- xUnit (Birim testleri)
+
+## Kurulum ve Çalıştırma
+
+1. .NET 10 SDK kurulu olmalıdır.
+2. Proje klasöründe `dotnet restore` ve ardından `dotnet run` komutları çalıştırılır.
+3. İlk çalıştırmada SQLite veritabanı (`vetklinik.db`) migration'lar ile otomatik oluşturulur; roller, admin hesabı ve örnek veriler eklenir.
+
+Veritabanı dosyası ve yüklenen fotoğraflar `.gitignore` ile depo dışında tutulur; depoda bağlantı şifresi veya API anahtarı bulunmaz.
 
 ## Test Hesapları
 
@@ -196,6 +207,20 @@ Uygulama `ModelContextProtocol.AspNetCore` kullanılarak `/mcp` adresinde Stream
 - **Transport Type:** `Streamable HTTP`
 - **URL:** `http://localhost:5165/mcp`
 - **Authentication Header:** `Authorization: Basic <base64(email:sifre)>`
+
+## Otomatik Testler
+
+İş kuralları `VetKlinik.Tests` projesindeki xUnit testleriyle bellek içi SQLite veritabanı üzerinde test edilir:
+
+```bash
+dotnet test VetKlinik.slnx
+```
+
+| Test Sınıfı | Kapsam |
+| :--- | :--- |
+| `RandevuServiceTests` | Geçerli randevu, geçmiş tarih, hekimin vermediği hizmet, müsaitlik dışı saat, hekim ve hayvan bazlı çakışma, bitişik slot, IDOR, `haricRandevuId`, durum geçişleri, geçmiş randevu iptali ve ciro raporu |
+| `AsiServiceTests` | Aşı tarih kuralları, başka üyenin hayvanına erişim engeli, randevulu hekimin aşı ekleyebilmesi ve ad ile aramada kullanıcı izolasyonu |
+| `VeterinerMusaitlikTests` | Klinik çalışma saatleri dışı ve çakışan müsaitlik kayıtlarının reddedilmesi |
 
 ## Ekran Görüntüleri
 

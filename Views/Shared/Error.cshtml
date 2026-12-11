@@ -3,18 +3,21 @@
     ViewData["Title"] = "Hata";
 }
 
-<div class="mt-4">
-    <div class="alert alert-danger" role="alert">
-        <h4 class="alert-heading">Hata</h4>
-        <p class="mb-0">İşleminiz sırasında beklenmeyen bir hata oluştu.</p>
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="vk-card p-4 p-md-5 text-center">
+            <div class="vk-eyebrow mb-2">Sistem Hatası</div>
+            <h2 class="font-serif fw-semibold mb-2">Beklenmeyen Bir Hata Oluştu</h2>
+            <p class="text-muted mb-4">İşleminiz şu anda tamamlanamadı. Lütfen tekrar deneyin.</p>
+
+            @if (Model.ShowRequestId)
+            {
+                <p class="text-muted small mb-4">
+                    <strong>İstek Kimliği:</strong> <code>@Model.RequestId</code>
+                </p>
+            }
+
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
+        </div>
     </div>
-
-    @if (Model.ShowRequestId)
-    {
-        <p class="text-muted small">
-            <strong>İstek Kimliği:</strong> <code>@Model.RequestId</code>
-        </p>
-    }
-
-    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Ana Sayfaya Dön</a>
 </div>

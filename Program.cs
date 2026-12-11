@@ -139,6 +139,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    alt => alt.UseStatusCodePagesWithReExecute("/Home/DurumKodu", "?kod={0}"));
+
 app.UseRouting();
 app.UseCors();
 

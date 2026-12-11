@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
@@ -33,6 +34,28 @@ public class HomeController : Controller
             Veterinerler = await _veterinerService.TumunuGetirAsync()
         };
 
+        if (User.Identity?.IsAuthenticated == true &&
+            !User.IsInRole(Roller.Admin) &&
+            !User.IsInRole(Roller.Veteriner))
+        {
+            var kullaniciId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+            var sinir = DateOnly.FromDateTime(DateTime.Today.AddDays(30));
+
+            var asilar = await _context.AsiKayitlari
+                .AsNoTracking()
+                .Include(a => a.EvcilHayvan)
+                .Where(a => a.EvcilHayvan != null
+                    && a.EvcilHayvan.SahipId == kullaniciId
+                    && a.SonrakiDozTarihi.HasValue)
+                .ToListAsync();
+
+            model.YaklasanAsilar = asilar
+                .Where(a => a.SonrakiDozTarihi!.Value <= sinir)
+                .OrderBy(a => a.SonrakiDozTarihi!.Value)
+                .Take(5)
+                .ToList();
+        }
+
         return View(model);
     }
 
@@ -46,6 +69,13 @@ public class HomeController : Controller
         };
 
         return View(model);
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult DurumKodu(int kod)
+    {
+        ViewBag.DurumKodu = kod;
+        return View();
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

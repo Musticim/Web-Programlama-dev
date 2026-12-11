@@ -105,26 +105,33 @@
 
     <div class="col-lg-5">
         <div class="vk-card overflow-hidden h-100">
-            <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--vk-border) !important;">
-                <h5 class="font-serif fw-semibold mb-0">Hizmet Bazlı Ciro Özeti</h5>
-                <span class="text-muted small">Onaylı &amp; Tamamlanan</span>
+            <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--vk-border) !important;">
+                <div>
+                    <h5 class="font-serif fw-semibold mb-0">Hizmet Bazlı Ciro Özeti</h5>
+                    <span id="ciroDurumMetni" class="text-muted small">Onaylı &amp; Tamamlanan</span>
+                </div>
+                <button type="button" id="ciroYenileBtn" class="btn btn-sm btn-outline-primary">API'den Yenile</button>
             </div>
-            @if (!Model.HizmetRaporu.Any())
-            {
-                <div class="p-4 text-muted small">Henüz ciro hesaplanacak onaylı veya tamamlanmış randevu yok.</div>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <table class="table vk-table align-middle mb-0">
-                        <thead>
+            <div class="table-responsive">
+                <table class="table vk-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Hizmet</th>
+                            <th class="text-center">Randevu</th>
+                            <th class="text-end">Toplam Ciro</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ciroTabloGovde">
+                        @if (!Model.HizmetRaporu.Any())
+                        {
                             <tr>
-                                <th>Hizmet</th>
-                                <th class="text-center">Randevu</th>
-                                <th class="text-end">Toplam Ciro</th>
+                                <td colspan="3" class="text-muted small text-center py-3">
+                                    Henüz ciro hesaplanacak onaylı veya tamamlanmış randevu yok.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
+                        }
+                        else
+                        {
                             @foreach (var item in Model.HizmetRaporu)
                             {
                                 <tr>
@@ -133,17 +140,21 @@
                                     <td class="text-end vk-price">@item.ToplamCiro.ToString("N2") TL</td>
                                 </tr>
                             }
-                        </tbody>
-                        <tfoot>
-                            <tr class="fw-semibold" style="background-color: #faf8f5;">
-                                <td>Toplam</td>
-                                <td class="text-center">@Model.HizmetRaporu.Sum(x => x.RandevuSayisi)</td>
-                                <td class="text-end vk-price">@Model.HizmetRaporu.Sum(x => x.ToplamCiro).ToString("N2") TL</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-semibold" style="background-color: #faf8f5;">
+                            <td>Toplam</td>
+                            <td id="ciroToplamRandevu" class="text-center">@Model.HizmetRaporu.Sum(x => x.RandevuSayisi)</td>
+                            <td id="ciroGenelToplam" class="text-end vk-price">@Model.HizmetRaporu.Sum(x => x.ToplamCiro).ToString("N2") TL</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/api-widgets.js" asp-append-version="true"></script>
+}

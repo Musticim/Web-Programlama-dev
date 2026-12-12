@@ -224,4 +224,17 @@ dotnet test VetKlinik.slnx
 
 ## Ekran Görüntüleri
 
-Uygulama ve MCP Inspector ekran görüntüleri son düzenlemeler tamamlandıktan sonra eklenecektir.
+### Ana Sayfa ve Klinik Tanıtımı
+![Ana Sayfa](docs/screenshots/ana-sayfa.png)
+
+### Yönetim Paneli (Admin)
+![Yönetim Paneli](docs/screenshots/admin-paneli.png)
+
+### Evcil Hayvan Detayı ve Aşı Takibi
+![Evcil Hayvan Detayı](docs/screenshots/evcil-hayvan-detay.png)
+
+### Çakışmasız Randevu Oluşturma
+![Randevu Al](docs/screenshots/randevu-al.png)
+
+### Hekim Paneli (Veteriner)
+![Hekim Paneli](docs/screenshots/hekim-paneli.png)

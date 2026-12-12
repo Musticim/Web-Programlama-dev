@@ -162,3 +162,5 @@ app.MapMcp("/mcp")
     .RequireCors("McpCors");
 
 app.Run();
+
+public partial class Program { }

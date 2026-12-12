@@ -208,9 +208,11 @@ Uygulama `ModelContextProtocol.AspNetCore` kullanılarak `/mcp` adresinde Stream
 - **URL:** `http://localhost:5165/mcp`
 - **Authentication Header:** `Authorization: Basic <base64(email:sifre)>`
 
+![MCP Inspector ile asi_takvimi araç çağrısı](docs/screenshots/mcp-inspector.png)
+
 ## Otomatik Testler
 
-İş kuralları `VetKlinik.Tests` projesindeki xUnit testleriyle bellek içi SQLite veritabanı üzerinde test edilir:
+İş kuralları, REST API uçları ve MCP sunucusu `VetKlinik.Tests` projesindeki xUnit testleriyle (26 test) doğrulanır:
 
 ```bash
 dotnet test VetKlinik.slnx
@@ -221,6 +223,8 @@ dotnet test VetKlinik.slnx
 | `RandevuServiceTests` | Geçerli randevu, geçmiş tarih, hekimin vermediği hizmet, müsaitlik dışı saat, hekim ve hayvan bazlı çakışma, bitişik slot, IDOR, `haricRandevuId`, durum geçişleri, geçmiş randevu iptali ve ciro raporu |
 | `AsiServiceTests` | Aşı tarih kuralları, başka üyenin hayvanına erişim engeli, randevulu hekimin aşı ekleyebilmesi ve ad ile aramada kullanıcı izolasyonu |
 | `VeterinerMusaitlikTests` | Klinik çalışma saatleri dışı ve çakışan müsaitlik kayıtlarının reddedilmesi |
+| `RestApiIntegrationTests` | `WebApplicationFactory` üzerinden `/api/*` DTO yanıtları, LINQ filtreleme, `200`/`201`/`400`/`401`/`403`/`404` durum kodları ve özel HTML 404 ayrımı |
+| `McpIntegrationTests` | `/mcp` Streamable HTTP uç noktası üzerinde `401 Basic` doğrulama, `tools/list`, kullanıcı izolasyonu ve `randevu_olustur` çakışma senaryoları |
 
 ## Ekran Görüntüleri
 

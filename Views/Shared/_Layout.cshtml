@@ -118,7 +118,7 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text text-dark small">
+                                <a asp-controller="Hesap" asp-action="Profil" class="nav-link py-1 px-2 text-dark small" title="Hesap Profili">
                                     Merhaba, @(User.FindFirst("AdSoyad")?.Value ?? User.Identity.Name)
                                     @if (User.IsInRole(Roller.Admin))
                                     {
@@ -132,7 +132,7 @@
                                     {
                                         <span class="badge bg-primary ms-1">Üye</span>
                                     }
-                                </span>
+                                </a>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">

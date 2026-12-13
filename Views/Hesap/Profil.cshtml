@@ -1,0 +1,95 @@
+@model ProfilSayfaViewModel
+@{
+    ViewData["Title"] = "Hesap Profili";
+    var profilHatalari = ViewBag.ProfilHatalari as List<string>;
+    var sifreHatalari = ViewBag.SifreHatalari as List<string>;
+}
+
+<div class="mb-4">
+    <div class="vk-eyebrow mb-1">@Model.RolAdi</div>
+    <h2 class="font-serif fw-semibold mb-1">Hesap Profili</h2>
+    <p class="text-muted small mb-0">Kişisel iletişim bilgilerinizi ve hesap şifrenizi güncelleyebilirsiniz.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="vk-card p-4 p-md-5 h-100">
+            <h4 class="font-serif fw-semibold mb-1">Profil Bilgileri</h4>
+            <p class="text-muted small mb-4">Sistemde görünen ad soyad ve telefon bilginizi düzenleyin.</p>
+
+            <form asp-action="ProfilGuncelle" method="post">
+                @if (profilHatalari != null && profilHatalari.Any())
+                {
+                    <div class="alert alert-danger py-2 small mb-3">
+                        @foreach (var hata in profilHatalari)
+                        {
+                            <div>@hata</div>
+                        }
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="Bilgi.Email" class="form-label"></label>
+                    <input asp-for="Bilgi.Email" class="form-control" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Bilgi.AdSoyad" class="form-label"></label>
+                    <input asp-for="Bilgi.AdSoyad" class="form-control" />
+                    <span asp-validation-for="Bilgi.AdSoyad" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Bilgi.Telefon" class="form-label"></label>
+                    <input asp-for="Bilgi.Telefon" class="form-control" placeholder="05xx xxx xx xx" />
+                    <span asp-validation-for="Bilgi.Telefon" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">Bilgileri Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="vk-card p-4 p-md-5 h-100">
+            <h4 class="font-serif fw-semibold mb-1">Şifre Değiştir</h4>
+            <p class="text-muted small mb-4">Hesap güvenliğiniz için mevcut şifrenizi doğrulayarak yeni şifre belirleyin.</p>
+
+            <form asp-action="SifreDegistir" method="post">
+                @if (sifreHatalari != null && sifreHatalari.Any())
+                {
+                    <div class="alert alert-danger py-2 small mb-3">
+                        @foreach (var hata in sifreHatalari)
+                        {
+                            <div>@hata</div>
+                        }
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="Sifre.MevcutSifre" class="form-label"></label>
+                    <input asp-for="Sifre.MevcutSifre" class="form-control" />
+                    <span asp-validation-for="Sifre.MevcutSifre" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Sifre.YeniSifre" class="form-label"></label>
+                    <input asp-for="Sifre.YeniSifre" class="form-control" />
+                    <span asp-validation-for="Sifre.YeniSifre" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Sifre.YeniSifreTekrar" class="form-label"></label>
+                    <input asp-for="Sifre.YeniSifreTekrar" class="form-control" />
+                    <span asp-validation-for="Sifre.YeniSifreTekrar" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-outline-primary px-4">Şifreyi Güncelle</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

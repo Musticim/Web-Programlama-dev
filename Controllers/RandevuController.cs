@@ -31,7 +31,7 @@ public class RandevuController : Controller
     private bool AdminMi() => User.IsInRole(Roller.Admin);
     private bool VeterinerMi() => User.IsInRole(Roller.Veteriner);
 
-    public async Task<IActionResult> Index(string? durum = null)
+    public async Task<IActionResult> Index(string? durum = null, string? q = null)
     {
         var tumListe = await _randevuService.ListeleAsync(KullaniciId(), AdminMi(), VeterinerMi());
 
@@ -41,6 +41,7 @@ public class RandevuController : Controller
         ViewBag.TamamlananSayi = tumListe.Count(r => r.Durum == RandevuDurumu.Tamamlandi);
         ViewBag.IptalRedSayi = tumListe.Count(r => r.Durum == RandevuDurumu.IptalEdildi || r.Durum == RandevuDurumu.Reddedildi);
         ViewBag.SeciliDurum = durum;
+        ViewBag.Arama = q;
 
         var gosterilecek = tumListe;
         if (string.Equals(durum, "IptalRed", StringComparison.OrdinalIgnoreCase))
@@ -52,6 +53,18 @@ public class RandevuController : Controller
         else if (!string.IsNullOrWhiteSpace(durum) && Enum.TryParse<RandevuDurumu>(durum, true, out var secili))
         {
             gosterilecek = tumListe.Where(r => r.Durum == secili).ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var aranan = q.Trim();
+            gosterilecek = gosterilecek
+                .Where(r =>
+                    (r.EvcilHayvan != null && r.EvcilHayvan.Ad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)) ||
+                    (r.EvcilHayvan?.Sahip != null && r.EvcilHayvan.Sahip.AdSoyad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)) ||
+                    (r.Hizmet != null && r.Hizmet.Ad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)) ||
+                    (r.Veteriner != null && r.Veteriner.AdSoyad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)))
+                .ToList();
         }
 
         return View(gosterilecek);

@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.ViewModels;
 
@@ -9,13 +12,16 @@ public class HesapController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly VetKlinikContext _context;
 
     public HesapController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        VetKlinikContext context)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _context = context;
     }
 
     [HttpGet]
@@ -136,6 +142,103 @@ public class HesapController : Controller
     {
         await _signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profil()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici == null) return Challenge();
+
+        return View(await ProfilModeliOlusturAsync(kullanici));
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ProfilGuncelle([Bind(Prefix = "Bilgi")] ProfilBilgiViewModel model)
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici == null) return Challenge();
+
+        if (!ModelState.IsValid)
+        {
+            model.Email = kullanici.Email ?? string.Empty;
+            var sayfaModeli = await ProfilModeliOlusturAsync(kullanici, bilgi: model);
+            return View("Profil", sayfaModeli);
+        }
+
+        var yeniAdSoyad = model.AdSoyad.Trim();
+        var yeniTelefon = string.IsNullOrWhiteSpace(model.Telefon) ? null : model.Telefon.Trim();
+
+        kullanici.AdSoyad = yeniAdSoyad;
+        kullanici.PhoneNumber = yeniTelefon;
+
+        var guncelleSonuc = await _userManager.UpdateAsync(kullanici);
+        if (!guncelleSonuc.Succeeded)
+        {
+            ViewBag.ProfilHatalari = guncelleSonuc.Errors.Select(e => e.Description).ToList();
+            model.Email = kullanici.Email ?? string.Empty;
+            return View("Profil", await ProfilModeliOlusturAsync(kullanici, bilgi: model));
+        }
+
+        var veteriner = await _context.Veterinerler.FirstOrDefaultAsync(v => v.KullaniciId == kullanici.Id);
+        if (veteriner != null)
+        {
+            veteriner.AdSoyad = yeniAdSoyad;
+            veteriner.Telefon = yeniTelefon;
+            await _context.SaveChangesAsync();
+        }
+
+        await _signInManager.RefreshSignInAsync(kullanici);
+        TempData["Mesaj"] = "Profil bilgileriniz güncellendi.";
+        return RedirectToAction(nameof(Profil));
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SifreDegistir([Bind(Prefix = "Sifre")] SifreDegistirViewModel model)
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici == null) return Challenge();
+
+        if (!ModelState.IsValid)
+        {
+            return View("Profil", await ProfilModeliOlusturAsync(kullanici, sifre: model));
+        }
+
+        var sifreSonuc = await _userManager.ChangePasswordAsync(kullanici, model.MevcutSifre, model.YeniSifre);
+        if (!sifreSonuc.Succeeded)
+        {
+            ViewBag.SifreHatalari = sifreSonuc.Errors.Select(e => e.Description).ToList();
+            return View("Profil", await ProfilModeliOlusturAsync(kullanici, sifre: model));
+        }
+
+        await _signInManager.RefreshSignInAsync(kullanici);
+        TempData["Mesaj"] = "Şifreniz başarıyla güncellendi.";
+        return RedirectToAction(nameof(Profil));
+    }
+
+    private async Task<ProfilSayfaViewModel> ProfilModeliOlusturAsync(
+        ApplicationUser kullanici,
+        ProfilBilgiViewModel? bilgi = null,
+        SifreDegistirViewModel? sifre = null)
+    {
+        var roller = await _userManager.GetRolesAsync(kullanici);
+        var rol = roller.FirstOrDefault() ?? Roller.Uye;
+        return new ProfilSayfaViewModel
+        {
+            Bilgi = bilgi ?? new ProfilBilgiViewModel
+            {
+                AdSoyad = kullanici.AdSoyad,
+                Email = kullanici.Email ?? string.Empty,
+                Telefon = kullanici.PhoneNumber
+            },
+            Sifre = sifre ?? new SifreDegistirViewModel(),
+            RolAdi = rol == Roller.Uye ? "Üye" : rol
+        };
     }
 
     [HttpGet]

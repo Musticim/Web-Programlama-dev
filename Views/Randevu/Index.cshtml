@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Randevular";
     var seciliDurum = ViewBag.SeciliDurum as string;
+    var arama = ViewBag.Arama as string;
     bool adminMi = User.IsInRole(Roller.Admin);
     bool veterinerMi = User.IsInRole(Roller.Veteriner);
     var trKultur = new CultureInfo("tr-TR");
@@ -83,22 +84,36 @@
     }
 </div>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <a asp-action="Index" class="vk-filter-pill @(string.IsNullOrWhiteSpace(seciliDurum) ? "active" : "")">
-        Tümü (@(ViewBag.TumSayi ?? 0))
-    </a>
-    <a asp-action="Index" asp-route-durum="Bekliyor" class="vk-filter-pill @(seciliDurum == "Bekliyor" ? "active" : "")">
-        Bekleyen (@(ViewBag.BekleyenSayi ?? 0))
-    </a>
-    <a asp-action="Index" asp-route-durum="Onaylandi" class="vk-filter-pill @(seciliDurum == "Onaylandi" ? "active" : "")">
-        Onaylı (@(ViewBag.OnayliSayi ?? 0))
-    </a>
-    <a asp-action="Index" asp-route-durum="Tamamlandi" class="vk-filter-pill @(seciliDurum == "Tamamlandi" ? "active" : "")">
-        Tamamlanan (@(ViewBag.TamamlananSayi ?? 0))
-    </a>
-    <a asp-action="Index" asp-route-durum="IptalRed" class="vk-filter-pill @(string.Equals(seciliDurum, "IptalRed", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-        İptal / Red (@(ViewBag.IptalRedSayi ?? 0))
-    </a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" asp-route-q="@arama" class="vk-filter-pill @(string.IsNullOrWhiteSpace(seciliDurum) ? "active" : "")">
+            Tümü (@(ViewBag.TumSayi ?? 0))
+        </a>
+        <a asp-action="Index" asp-route-durum="Bekliyor" asp-route-q="@arama" class="vk-filter-pill @(seciliDurum == "Bekliyor" ? "active" : "")">
+            Bekleyen (@(ViewBag.BekleyenSayi ?? 0))
+        </a>
+        <a asp-action="Index" asp-route-durum="Onaylandi" asp-route-q="@arama" class="vk-filter-pill @(seciliDurum == "Onaylandi" ? "active" : "")">
+            Onaylı (@(ViewBag.OnayliSayi ?? 0))
+        </a>
+        <a asp-action="Index" asp-route-durum="Tamamlandi" asp-route-q="@arama" class="vk-filter-pill @(seciliDurum == "Tamamlandi" ? "active" : "")">
+            Tamamlanan (@(ViewBag.TamamlananSayi ?? 0))
+        </a>
+        <a asp-action="Index" asp-route-durum="IptalRed" asp-route-q="@arama" class="vk-filter-pill @(string.Equals(seciliDurum, "IptalRed", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            İptal / Red (@(ViewBag.IptalRedSayi ?? 0))
+        </a>
+    </div>
+    <form asp-action="Index" method="get" class="d-flex gap-2 align-items-center">
+        @if (!string.IsNullOrWhiteSpace(seciliDurum))
+        {
+            <input type="hidden" name="durum" value="@seciliDurum" />
+        }
+        <input type="search" name="q" value="@arama" class="form-control form-control-sm" style="min-width: 220px;" placeholder="Hayvan, sahip, hizmet veya hekim ara..." aria-label="Randevu ara" />
+        <button type="submit" class="btn btn-sm btn-outline-primary">Ara</button>
+        @if (!string.IsNullOrWhiteSpace(arama) || !string.IsNullOrWhiteSpace(seciliDurum))
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Temizle</a>
+        }
+    </form>
 </div>
 
 @if (!Model.Any())

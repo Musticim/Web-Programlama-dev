@@ -26,7 +26,7 @@ public class EvcilHayvanController : Controller
     private bool AdminMi() => User.IsInRole(Roller.Admin);
     private bool VeterinerMi() => User.IsInRole(Roller.Veteriner);
 
-    public async Task<IActionResult> Index(string? tur = null)
+    public async Task<IActionResult> Index(string? tur = null, string? q = null)
     {
         var tumListe = await _evcilHayvanService.ListeleAsync(KullaniciId(), AdminMi());
         ViewBag.Turler = tumListe
@@ -35,11 +35,25 @@ public class EvcilHayvanController : Controller
             .OrderBy(t => t)
             .ToList();
         ViewBag.SeciliTur = tur;
+        ViewBag.Arama = q;
         ViewBag.ToplamSayi = tumListe.Count;
 
         var gosterilecek = string.IsNullOrWhiteSpace(tur)
             ? tumListe
             : tumListe.Where(h => string.Equals(h.Tur, tur.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var aranan = q.Trim();
+            bool adminMi = AdminMi();
+            gosterilecek = gosterilecek
+                .Where(h =>
+                    h.Ad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase) ||
+                    h.Tur.Contains(aranan, StringComparison.CurrentCultureIgnoreCase) ||
+                    (!string.IsNullOrWhiteSpace(h.Irk) && h.Irk.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)) ||
+                    (adminMi && h.Sahip != null && h.Sahip.AdSoyad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)))
+                .ToList();
+        }
 
         return View(gosterilecek);
     }

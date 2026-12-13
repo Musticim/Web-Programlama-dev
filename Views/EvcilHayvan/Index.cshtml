@@ -4,6 +4,7 @@
     bool adminMi = User.IsInRole(Roller.Admin);
     var turler = ViewBag.Turler as List<string> ?? new List<string>();
     var seciliTur = ViewBag.SeciliTur as string;
+    var arama = ViewBag.Arama as string;
     int toplamSayi = ViewBag.ToplamSayi is int s ? s : Model.Count;
 }
 
@@ -15,21 +16,35 @@
     <a asp-action="Ekle" class="btn btn-primary">Yeni Evcil Hayvan Ekle</a>
 </div>
 
-@if (turler.Any())
-{
-    <div class="d-flex flex-wrap gap-2 mb-4">
-        <a asp-action="Index" class="vk-filter-pill @(string.IsNullOrWhiteSpace(seciliTur) ? "active" : "")">
-            Tümü (@toplamSayi)
-        </a>
-        @foreach (var tur in turler)
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-wrap gap-2">
+        @if (turler.Any())
         {
-            <a asp-action="Index" asp-route-tur="@tur"
-               class="vk-filter-pill @(string.Equals(seciliTur, tur, StringComparison.CurrentCultureIgnoreCase) ? "active" : "")">
-                @tur
+            <a asp-action="Index" asp-route-q="@arama" class="vk-filter-pill @(string.IsNullOrWhiteSpace(seciliTur) ? "active" : "")">
+                Tümü (@toplamSayi)
             </a>
+            @foreach (var tur in turler)
+            {
+                <a asp-action="Index" asp-route-tur="@tur" asp-route-q="@arama"
+                   class="vk-filter-pill @(string.Equals(seciliTur, tur, StringComparison.CurrentCultureIgnoreCase) ? "active" : "")">
+                    @tur
+                </a>
+            }
         }
     </div>
-}
+    <form asp-action="Index" method="get" class="d-flex gap-2 align-items-center">
+        @if (!string.IsNullOrWhiteSpace(seciliTur))
+        {
+            <input type="hidden" name="tur" value="@seciliTur" />
+        }
+        <input type="search" name="q" value="@arama" class="form-control form-control-sm" style="min-width: 210px;" placeholder="Hayvan, tür, ırk veya sahip ara..." aria-label="Evcil hayvan ara" />
+        <button type="submit" class="btn btn-sm btn-outline-primary">Ara</button>
+        @if (!string.IsNullOrWhiteSpace(arama) || !string.IsNullOrWhiteSpace(seciliTur))
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Temizle</a>
+        }
+    </form>
+</div>
 
 @if (!Model.Any())
 {

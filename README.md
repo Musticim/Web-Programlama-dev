@@ -11,7 +11,7 @@ Bu proje, Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NE
 
 Uygulama üzerinden klinik ve hizmet tanımları, veteriner hekimlerin uzmanlık alanları ve çalışma saatleri, hayvan sahiplerinin evcil hayvan ve aşı kayıtları ile çakışma kontrollü randevu süreçleri yönetilebilmektedir. Ayrıca sistemdeki temel işlevlerin dışarıdan erişilebilmesi için DTO tabanlı REST API uçları ve Model Context Protocol (MCP) sunucusu projeye dahil edilmiştir.
 
-Üyeler ana sayfada ve evcil hayvan listesinde yaklaşan / gecikmiş aşı hatırlatmalarını görür. Ana sayfadaki hekim filtresi ve Admin panelindeki ciro özeti, REST API uçlarını (`/api/veterinerler`, `/api/raporlar/hizmet-ciro`) JavaScript `fetch` ile kullanarak sayfa yenilenmeden güncellenir.
+Üyeler ana sayfada ve evcil hayvan listesinde yaklaşan / gecikmiş aşı hatırlatmalarını görür, `/Hesap/Profil` üzerinden ad-soyad, telefon ve şifrelerini güncelleyebilir, evcil hayvan ve randevu listelerinde arama yapabilirler. Ana sayfadaki hekim filtresi ve Admin panelindeki ciro özeti, REST API uçlarını (`/api/veterinerler`, `/api/raporlar/hizmet-ciro`) JavaScript `fetch` ile kullanarak sayfa yenilenmeden güncellenir.
 
 ### Kullanılan Teknolojiler
 
@@ -41,6 +41,15 @@ Veritabanı dosyası ve yüklenen fotoğraflar `.gitignore` ile depo dışında 
 | Veteriner | `selin.arslan@vetklinik.com` | `123` |
 | Üye | `zeynep.demir@vetklinik.com` | `123` |
 | Üye | `emre.celik@vetklinik.com` | `123` |
+
+## Rol ve Yetki Matrisi
+
+| Rol | Ana Sayfa & İletişim | Evcil Hayvan & Aşı | Randevu İşlemleri | Yönetim / Hekim Paneli | API & MCP Erişimi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Ziyaretçi** | Ana sayfa, hizmetler, hekimler, klinik haritası | Erişim yok | Erişim yok | Erişim yok | Herkese açık `GET /api/veterinerler`, `uygun-saatler` |
+| **Üye (Hayvan Sahibi)** | Aşı hatırlatıcı kartı + profil güncelleme | Kendi hayvanlarını ve aşılarını CRUD (başka üyeye 403/engelli) | Kendi hayvanına randevu alır, bekleyeni düzenler/siler, geleceği iptal eder | Erişim yok | Kendi verisiyle sınırlı `/api/evcilhayvanlar/{id}/asilar`, `/api/randevular` ve tüm MCP araçları |
+| **Veteriner** | Hekim paneli ve çalışma programı erişimi | Randevulu olduğu hastanın kartını görür ve aşı kaydı ekleyebilir | Kendi randevularını onaylar/reddeder, muayene notu girip tamamlar | `/VeterinerPanel`, `/VeterinerPanel/Programim` | İlgili randevu detayı ve MCP araçları |
+| **Admin** | Tüm sayfalara tam erişim | Tüm hayvanlar ve aşı kayıtları üzerinde tam yetki | Tüm randevuları görüntüler, onaylar/reddeder, iptal/silme yapar | `/Admin`, `/Admin/Klinik`, Hizmet/Veteriner/Müsaitlik CRUD | Tüm API uçları (`AdminApiPolicy` dahil: `/api/raporlar/hizmet-ciro`) |
 
 ## Veritabanı Modeli (ER Diyagramı)
 
@@ -212,7 +221,7 @@ Uygulama `ModelContextProtocol.AspNetCore` kullanılarak `/mcp` adresinde Stream
 
 ## Otomatik Testler
 
-İş kuralları, REST API uçları ve MCP sunucusu `VetKlinik.Tests` projesindeki xUnit testleriyle (26 test) doğrulanır:
+İş kuralları, REST API uçları ve MCP sunucusu `VetKlinik.Tests` projesindeki xUnit testleriyle (30 test) doğrulanır:
 
 ```bash
 dotnet test VetKlinik.slnx
@@ -225,6 +234,7 @@ dotnet test VetKlinik.slnx
 | `VeterinerMusaitlikTests` | Klinik çalışma saatleri dışı ve çakışan müsaitlik kayıtlarının reddedilmesi |
 | `RestApiIntegrationTests` | `WebApplicationFactory` üzerinden `/api/*` DTO yanıtları, LINQ filtreleme, `200`/`201`/`400`/`401`/`403`/`404` durum kodları ve özel HTML 404 ayrımı |
 | `McpIntegrationTests` | `/mcp` Streamable HTTP uç noktası üzerinde `401 Basic` doğrulama, `tools/list`, kullanıcı izolasyonu ve `randevu_olustur` çakışma senaryoları |
+| `ProfilVeAramaIntegrationTests` | `/Hesap/Profil` ad-soyad/şifre güncelleme akışı, `/EvcilHayvan` ve `/Randevu` arama filtreleri ile müsaitlik formu istemci validasyonu |
 
 ## Ekran Görüntüleri
 

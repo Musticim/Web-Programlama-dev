@@ -1,0 +1,30 @@
+@model MusaitlikEkleViewModel
+
+<form asp-action="MusaitlikEkle" method="post">
+    <input type="hidden" asp-for="VeterinerId" />
+
+    <div class="mb-3">
+        <label asp-for="Gun" class="form-label"></label>
+        <select asp-for="Gun" class="form-select">
+            @foreach (var g in GunYardimcisi.SiraliGunler)
+            {
+                <option value="@g.Gun">@g.Ad</option>
+            }
+        </select>
+        <span asp-validation-for="Gun" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BaslangicSaati" class="form-label"></label>
+        <input asp-for="BaslangicSaati" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="BaslangicSaati" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="BitisSaati" class="form-label"></label>
+        <input asp-for="BitisSaati" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="BitisSaati" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Müsaitlik Ekle</button>
+</form>

@@ -62,33 +62,11 @@
     <div class="col-md-5">
         <div class="vk-card p-4">
             <h5 class="font-serif fw-semibold mb-3">Yeni Müsaitlik Ekle</h5>
-            <form asp-action="MusaitlikEkle" method="post">
-                <input type="hidden" name="VeterinerId" value="@Model.Veteriner.Id" />
-
-                <div class="mb-3">
-                    <label for="Gun" class="form-label">Gün</label>
-                    <select name="Gun" id="Gun" class="form-select">
-                        @foreach (var g in GunYardimcisi.SiraliGunler)
-                        {
-                            <option value="@g.Gun">@g.Ad</option>
-                        }
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label for="BaslangicSaati" class="form-label">Başlangıç Saati</label>
-                    <input name="BaslangicSaati" id="BaslangicSaati" type="time"
-                           value="@Model.YeniMusaitlik.BaslangicSaati.ToString(@"hh\:mm")" class="form-control" required />
-                </div>
-
-                <div class="mb-4">
-                    <label for="BitisSaati" class="form-label">Bitiş Saati</label>
-                    <input name="BitisSaati" id="BitisSaati" type="time"
-                           value="@Model.YeniMusaitlik.BitisSaati.ToString(@"hh\:mm")" class="form-control" required />
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100">Müsaitlik Ekle</button>
-            </form>
+            <partial name="_MusaitlikEkleForm" model="Model.YeniMusaitlik" />
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

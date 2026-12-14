@@ -148,7 +148,7 @@ else
     <h4 class="font-serif fw-semibold mb-0">Randevu ve Muayene Geçmişi</h4>
     @if (duzenlemeYetkisi)
     {
-        <a asp-controller="Randevu" asp-action="Al" class="btn btn-outline-primary btn-sm">+ Yeni Randevu Al</a>
+        <a asp-controller="Randevu" asp-action="Al" asp-route-evcilHayvanId="@Model.Id" class="btn btn-outline-primary btn-sm">+ Yeni Randevu Al</a>
     }
 </div>
 

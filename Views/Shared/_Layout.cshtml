@@ -56,7 +56,7 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link @(aktifController == "Admin" && aktifAction == "Index" ? "active" : "")"
-                                   asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+                                   asp-controller="Admin" asp-action="Index">Panel</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @(aktifController == "Randevu" ? "active" : "")"
@@ -72,7 +72,11 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @(aktifController == "EvcilHayvan" || aktifController == "Asi" ? "active" : "")"
-                                   asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlar</a>
+                                   asp-controller="EvcilHayvan" asp-action="Index">Hayvanlar</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(aktifController == "Admin" && aktifAction == "Kullanicilar" ? "active" : "")"
+                                   asp-controller="Admin" asp-action="Kullanicilar">Kullanıcılar</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @(aktifController == "Admin" && aktifAction == "Klinik" ? "active" : "")"

@@ -113,6 +113,93 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Klinik));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Kullanicilar(string? rol = null, string? q = null)
+    {
+        var kullanicilar = await _context.Users
+            .AsNoTracking()
+            .Select(u => new { u.Id, u.AdSoyad, u.Email, u.PhoneNumber })
+            .ToListAsync();
+
+        var rolHaritasi = await (
+            from ur in _context.UserRoles.AsNoTracking()
+            join r in _context.Roles.AsNoTracking() on ur.RoleId equals r.Id
+            select new { ur.UserId, RolAdi = r.Name }
+        ).ToListAsync();
+
+        var hayvanSayilari = await _context.EvcilHayvanlar
+            .AsNoTracking()
+            .GroupBy(h => h.SahipId)
+            .Select(g => new { SahipId = g.Key, Sayi = g.Count() })
+            .ToDictionaryAsync(x => x.SahipId, x => x.Sayi);
+
+        var randevuSayilari = await _context.Randevular
+            .AsNoTracking()
+            .Where(r => r.EvcilHayvan != null)
+            .GroupBy(r => r.EvcilHayvan!.SahipId)
+            .Select(g => new { SahipId = g.Key, Sayi = g.Count() })
+            .ToDictionaryAsync(x => x.SahipId, x => x.Sayi);
+
+        var veterinerRandevuSayilari = await _context.Randevular
+            .AsNoTracking()
+            .Where(r => r.Veteriner != null && r.Veteriner.KullaniciId != null)
+            .GroupBy(r => r.Veteriner!.KullaniciId!)
+            .Select(g => new { KullaniciId = g.Key, Sayi = g.Count() })
+            .ToDictionaryAsync(x => x.KullaniciId, x => x.Sayi);
+
+        var kullaniciRolDict = rolHaritasi
+            .GroupBy(x => x.UserId)
+            .ToDictionary(g => g.Key, g => g.First().RolAdi ?? Roller.Uye);
+
+        var tumOzetler = kullanicilar
+            .Select(u =>
+            {
+                var kullaniciRol = kullaniciRolDict.TryGetValue(u.Id, out var rolAdi) ? rolAdi : Roller.Uye;
+                int randevuSayisi = kullaniciRol == Roller.Veteriner
+                    ? (veterinerRandevuSayilari.TryGetValue(u.Id, out var vSayi) ? vSayi : 0)
+                    : (randevuSayilari.TryGetValue(u.Id, out var rSayi) ? rSayi : 0);
+
+                return new KullaniciOzetViewModel
+                {
+                    Id = u.Id,
+                    AdSoyad = u.AdSoyad,
+                    Email = u.Email ?? "-",
+                    Telefon = string.IsNullOrWhiteSpace(u.PhoneNumber) ? "-" : u.PhoneNumber,
+                    Rol = kullaniciRol,
+                    EvcilHayvanSayisi = hayvanSayilari.TryGetValue(u.Id, out var hSayi) ? hSayi : 0,
+                    RandevuSayisi = randevuSayisi
+                };
+            })
+            .OrderBy(k => k.Rol == Roller.Admin ? 0 : k.Rol == Roller.Veteriner ? 1 : 2)
+            .ThenBy(k => k.AdSoyad)
+            .ToList();
+
+        ViewBag.TumSayi = tumOzetler.Count;
+        ViewBag.AdminSayisi = tumOzetler.Count(k => k.Rol == Roller.Admin);
+        ViewBag.VeterinerSayisi = tumOzetler.Count(k => k.Rol == Roller.Veteriner);
+        ViewBag.UyeSayisi = tumOzetler.Count(k => k.Rol == Roller.Uye);
+        ViewBag.SeciliRol = rol;
+        ViewBag.Arama = q;
+
+        IEnumerable<KullaniciOzetViewModel> filtreli = tumOzetler;
+
+        if (!string.IsNullOrWhiteSpace(rol))
+        {
+            var arananRol = rol.Trim();
+            filtreli = filtreli.Where(k => string.Equals(k.Rol, arananRol, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var aranan = q.Trim();
+            filtreli = filtreli.Where(k =>
+                k.AdSoyad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase) ||
+                k.Email.Contains(aranan, StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        return View(filtreli.ToList());
+    }
+
     private async Task KlinikOzetYukleAsync()
     {
         ViewBag.HizmetSayisi = await _context.Hizmetler.CountAsync();

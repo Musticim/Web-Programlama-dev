@@ -83,14 +83,31 @@ public class RandevuController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Al()
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> Al(int? evcilHayvanId = null, int? hizmetId = null)
     {
         await FormSecenekleriniYukleAsync();
         var yarimSaatlikVarsayilan = DateTime.Today.AddDays(1).AddHours(10);
-        return View(new RandevuOlusturViewModel { TarihSaat = yarimSaatlikVarsayilan });
+
+        var model = new RandevuOlusturViewModel { TarihSaat = yarimSaatlikVarsayilan };
+
+        var hayvanlar = ViewBag.EvcilHayvanlar as List<EvcilHayvan> ?? new List<EvcilHayvan>();
+        if (evcilHayvanId.HasValue && hayvanlar.Any(h => h.Id == evcilHayvanId.Value))
+        {
+            model.EvcilHayvanId = evcilHayvanId.Value;
+        }
+
+        var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+        if (hizmetId.HasValue && hizmetler.Any(h => h.Id == hizmetId.Value))
+        {
+            model.HizmetId = hizmetId.Value;
+        }
+
+        return View(model);
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Al(RandevuOlusturViewModel model)
     {

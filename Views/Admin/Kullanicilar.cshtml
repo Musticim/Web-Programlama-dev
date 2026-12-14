@@ -1,0 +1,104 @@
+@model List<KullaniciOzetViewModel>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var seciliRol = ViewBag.SeciliRol as string;
+    var arama = ViewBag.Arama as string;
+
+    string RolEtiketi(string rol) => rol switch
+    {
+        Roller.Admin => "Admin",
+        Roller.Veteriner => "Veteriner",
+        Roller.Uye => "Üye",
+        _ => rol
+    };
+
+    string RolRozeti(string rol) => rol switch
+    {
+        Roller.Admin => "bg-dark",
+        Roller.Veteriner => "bg-primary",
+        Roller.Uye => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="font-serif fw-semibold mb-1">Kayıtlı Kullanıcılar</h2>
+        <p class="text-muted mb-0">Sistemdeki yönetici, veteriner hekim ve üye hesaplarının özeti.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Yönetim Paneli</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Kullanicilar" asp-route-q="@arama"
+           class="vk-filter-pill @(string.IsNullOrWhiteSpace(seciliRol) ? "active" : "")">
+            Tümü (@(ViewBag.TumSayi ?? 0))
+        </a>
+        <a asp-action="Kullanicilar" asp-route-rol="@Roller.Admin" asp-route-q="@arama"
+           class="vk-filter-pill @(string.Equals(seciliRol, Roller.Admin, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            Admin (@(ViewBag.AdminSayisi ?? 0))
+        </a>
+        <a asp-action="Kullanicilar" asp-route-rol="@Roller.Veteriner" asp-route-q="@arama"
+           class="vk-filter-pill @(string.Equals(seciliRol, Roller.Veteriner, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            Veteriner (@(ViewBag.VeterinerSayisi ?? 0))
+        </a>
+        <a asp-action="Kullanicilar" asp-route-rol="@Roller.Uye" asp-route-q="@arama"
+           class="vk-filter-pill @(string.Equals(seciliRol, Roller.Uye, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            Üye (@(ViewBag.UyeSayisi ?? 0))
+        </a>
+    </div>
+
+    <form asp-action="Kullanicilar" method="get" class="d-flex gap-2 align-items-center">
+        @if (!string.IsNullOrWhiteSpace(seciliRol))
+        {
+            <input type="hidden" name="rol" value="@seciliRol" />
+        }
+        <input type="search" name="q" value="@arama" class="form-control form-control-sm" style="min-width: 220px;"
+               placeholder="Ad veya e-posta ara..." aria-label="Kullanıcı ara" />
+        <button type="submit" class="btn btn-sm btn-outline-primary">Ara</button>
+        @if (!string.IsNullOrWhiteSpace(arama) || !string.IsNullOrWhiteSpace(seciliRol))
+        {
+            <a asp-action="Kullanicilar" class="btn btn-sm btn-outline-secondary">Temizle</a>
+        }
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="vk-card p-4 text-muted">Filtreye uyan kullanıcı bulunamadı.</div>
+}
+else
+{
+    <div class="vk-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table vk-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>E-posta</th>
+                        <th>Telefon</th>
+                        <th>Rol</th>
+                        <th class="text-center">Evcil Hayvan</th>
+                        <th class="text-center">Randevu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var k in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@k.AdSoyad</td>
+                            <td class="text-muted">@k.Email</td>
+                            <td class="text-muted">@k.Telefon</td>
+                            <td>
+                                <span class="badge @RolRozeti(k.Rol)">@RolEtiketi(k.Rol)</span>
+                            </td>
+                            <td class="text-center">@(k.Rol != Roller.Uye && k.EvcilHayvanSayisi == 0 ? "-" : k.EvcilHayvanSayisi.ToString())</td>
+                            <td class="text-center">@(k.Rol == Roller.Admin && k.RandevuSayisi == 0 ? "-" : k.RandevuSayisi.ToString())</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

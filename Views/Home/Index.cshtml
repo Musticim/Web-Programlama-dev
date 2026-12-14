@@ -131,6 +131,13 @@
 @if (Model.YaklasanAsilar.Any())
 {
     var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var asiHizmetId = Model.Hizmetler
+        .FirstOrDefault(h => h.Ad.Contains("Aşı", StringComparison.CurrentCultureIgnoreCase))
+        ?.Id;
+    var tekHayvanId = Model.YaklasanAsilar.Select(a => a.EvcilHayvanId).Distinct().Count() == 1
+        ? Model.YaklasanAsilar[0].EvcilHayvanId
+        : (int?)null;
+
     <section class="mb-5">
         <div class="vk-card p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -138,7 +145,10 @@
                     <div class="vk-eyebrow mb-1">Aşı Hatırlatması</div>
                     <h4 class="font-serif fw-semibold mb-0">Yaklaşan ve Gecikmiş Aşılarınız</h4>
                 </div>
-                <a asp-controller="Randevu" asp-action="Al" class="btn btn-sm btn-primary">Aşı Randevusu Al</a>
+                <a asp-controller="Randevu" asp-action="Al"
+                   asp-route-evcilHayvanId="@tekHayvanId"
+                   asp-route-hizmetId="@asiHizmetId"
+                   class="btn btn-sm btn-primary">Aşı Randevusu Al</a>
             </div>
             <div class="list-group list-group-flush">
                 @foreach (var asi in Model.YaklasanAsilar)
@@ -152,9 +162,17 @@
                             <strong>@asi.EvcilHayvan?.Ad</strong> &mdash; @asi.AsiAdi
                             <span class="text-muted small ms-1">(@asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy"))</span>
                         </div>
-                        <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@asi.EvcilHayvanId" class="btn btn-sm btn-outline-primary">
-                            Hasta Kartı
-                        </a>
+                        <div class="d-flex gap-2">
+                            <a asp-controller="Randevu" asp-action="Al"
+                               asp-route-evcilHayvanId="@asi.EvcilHayvanId"
+                               asp-route-hizmetId="@asiHizmetId"
+                               class="btn btn-sm btn-outline-primary">
+                                Randevu Al
+                            </a>
+                            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@asi.EvcilHayvanId" class="btn btn-sm btn-outline-secondary">
+                                Hasta Kartı
+                            </a>
+                        </div>
                     </div>
                 }
             </div>

@@ -10,7 +10,10 @@
             @Model.KlinikAdi (@Model.AcilisSaati.ToString(@"hh\:mm") - @Model.KapanisSaati.ToString(@"hh\:mm"))
         </p>
     </div>
-    <a asp-action="Klinik" class="btn btn-outline-primary">Klinik Ayarları</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Kullanicilar" class="btn btn-outline-secondary">Kullanıcılar</a>
+        <a asp-action="Klinik" class="btn btn-outline-primary">Klinik Ayarları</a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">

@@ -26,6 +26,7 @@ public class EvcilHayvanController : Controller
     private bool AdminMi() => User.IsInRole(Roller.Admin);
     private bool VeterinerMi() => User.IsInRole(Roller.Veteriner);
 
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     public async Task<IActionResult> Index(string? tur = null, string? q = null)
     {
         var tumListe = await _evcilHayvanService.ListeleAsync(KullaniciId(), AdminMi());
@@ -69,12 +70,14 @@ public class EvcilHayvanController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     public IActionResult Ekle()
     {
         return View(new EvcilHayvanFormViewModel());
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(EvcilHayvanFormViewModel model)
     {
@@ -106,6 +109,7 @@ public class EvcilHayvanController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     public async Task<IActionResult> Duzenle(int id)
     {
         var (hayvan, sonuc) = await _evcilHayvanService.DetayGetirAsync(id, KullaniciId(), AdminMi());
@@ -127,6 +131,7 @@ public class EvcilHayvanController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, EvcilHayvanFormViewModel model)
     {
@@ -176,6 +181,7 @@ public class EvcilHayvanController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Sil(int id)
     {

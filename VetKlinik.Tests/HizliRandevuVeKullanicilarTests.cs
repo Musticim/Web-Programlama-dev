@@ -137,6 +137,22 @@ public class HizliRandevuVeKullanicilarTests : IClassFixture<VetKlinikWebFactory
         Assert.Contains("/Hesap/ErisimEngellendi", location ?? string.Empty);
     }
 
+    [Fact]
+    public async Task Veteriner_EvcilHayvanListeVeEkleSayfasinaErisemez()
+    {
+        var cookies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        using var client = _factory.IstemciOlustur();
+        await GirisYapAsync(client, cookies, "ayse.yilmaz@vetklinik.com", "123");
+
+        var (listeStatus, _, listeLocation) = await CookieGetAsync(client, cookies, "/EvcilHayvan");
+        Assert.Equal(HttpStatusCode.Redirect, listeStatus);
+        Assert.Contains("/Hesap/ErisimEngellendi", listeLocation ?? string.Empty);
+
+        var (ekleStatus, _, ekleLocation) = await CookieGetAsync(client, cookies, "/EvcilHayvan/Ekle");
+        Assert.Equal(HttpStatusCode.Redirect, ekleStatus);
+        Assert.Contains("/Hesap/ErisimEngellendi", ekleLocation ?? string.Empty);
+    }
+
     private static async Task GirisYapAsync(HttpClient client, Dictionary<string, string> cookies, string email, string sifre)
     {
         var (_, loginHtml, _) = await CookieGetAsync(client, cookies, "/Hesap/Giris");

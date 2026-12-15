@@ -221,7 +221,7 @@ Uygulama `ModelContextProtocol.AspNetCore` kullanılarak `/mcp` adresinde Stream
 
 ## Otomatik Testler
 
-İş kuralları, REST API uçları ve MCP sunucusu `VetKlinik.Tests` projesindeki xUnit testleriyle (35 test) doğrulanır:
+İş kuralları, REST API uçları ve MCP sunucusu `VetKlinik.Tests` projesindeki xUnit testleriyle (36 test) doğrulanır:
 
 ```bash
 dotnet test VetKlinik.slnx
@@ -235,7 +235,7 @@ dotnet test VetKlinik.slnx
 | `RestApiIntegrationTests` | `WebApplicationFactory` üzerinden `/api/*` DTO yanıtları, LINQ filtreleme, `200`/`201`/`400`/`401`/`403`/`404` durum kodları ve özel HTML 404 ayrımı |
 | `McpIntegrationTests` | `/mcp` Streamable HTTP uç noktası üzerinde `401 Basic` doğrulama, `tools/list`, kullanıcı izolasyonu ve `randevu_olustur` çakışma senaryoları |
 | `ProfilVeAramaIntegrationTests` | `/Hesap/Profil` ad-soyad/şifre güncelleme akışı, `/EvcilHayvan` ve `/Randevu` arama filtreleri ile müsaitlik formu istemci validasyonu |
-| `HizliRandevuVeKullanicilarTests` | Hasta kartı/aşı hatırlatıcısı hızlı randevu ön seçimi, IDOR engeli, veterinerin `/Randevu/Al` erişim engeli ve `/Admin/Kullanicilar` rol/arama filtreleri |
+| `HizliRandevuVeKullanicilarTests` | Hasta kartı/aşı hatırlatıcısı hızlı randevu ön seçimi, IDOR engeli, veterinerin `/Randevu/Al` ve `/EvcilHayvan` liste/ekleme erişim engeli ile `/Admin/Kullanicilar` rol/arama filtreleri |
 
 ## Ekran Görüntüleri
 
@@ -253,3 +253,9 @@ dotnet test VetKlinik.slnx
 
 ### Hekim Paneli (Veteriner)
 ![Hekim Paneli](docs/screenshots/hekim-paneli.png)
+
+### Kayıtlı Kullanıcılar (Admin)
+![Kayıtlı Kullanıcılar](docs/screenshots/admin-kullanicilar.png)
+
+### Hesap Profili ve Şifre Güncelleme
+![Hesap Profili](docs/screenshots/hesap-profil.png)

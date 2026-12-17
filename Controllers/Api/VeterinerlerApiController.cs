@@ -5,6 +5,7 @@ using VetKlinik.Services;
 
 namespace VetKlinik.Controllers.Api;
 
+// Hizmet ve uzmanlık alanına göre filtreleme yapan veteriner REST API uçları
 [ApiController]
 [Route("api/veterinerler")]
 public class VeterinerlerApiController : ControllerBase

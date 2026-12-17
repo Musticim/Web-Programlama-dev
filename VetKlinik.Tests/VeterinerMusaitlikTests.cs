@@ -38,7 +38,6 @@ public class VeterinerMusaitlikTests
         using var db = new TestVeritabaniYardimcisi();
         var servis = new VeterinerService(db.Context, null!);
 
-        // VetAyse Pazartesi 09:00-17:00 musait -> 16:00-18:00 cakisir
         var cakisan = await servis.MusaitlikEkleAsync(new MusaitlikEkleViewModel
         {
             VeterinerId = db.VetAyseId,
@@ -47,7 +46,6 @@ public class VeterinerMusaitlikTests
             BitisSaati = new TimeSpan(18, 0, 0)
         });
 
-        // 17:00-18:00 klinik saatleri icinde ve bitisik -> kabul edilir
         var gecerli = await servis.MusaitlikEkleAsync(new MusaitlikEkleViewModel
         {
             VeterinerId = db.VetAyseId,

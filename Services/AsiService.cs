@@ -51,7 +51,7 @@ public class AsiService : IAsiService
             return (null, new List<AsiKaydi>(), IslemSonucu.Hata("Hayvan adı belirtilmelidir."));
         }
 
-        // SQLite LOWER() Türkçe harfleri küçültmediği için ad eşleşmesi C# tarafında yapılır
+        // SQLite Türkçe harflerde küçük-büyük dönüşümü yapmadığı için isim eşleşmesini C# tarafında yapıyoruz
         var aranan = hayvanAdi.Trim();
         var sorgu = _context.EvcilHayvanlar
             .AsNoTracking()

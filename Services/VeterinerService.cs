@@ -35,7 +35,7 @@ public class VeterinerService : IVeterinerService
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
 
-        // SQLite Türkçe büyük/küçük harf dönüşümü yapmadığı için uzmanlık filtresi C# tarafında uygulanır
+        // SQLite Türkçe küçük-büyük harf dönüşümü yapmadığı için uzmanlık aramasını C# tarafında filtreliyoruz
         if (!string.IsNullOrWhiteSpace(uzmanlik))
         {
             var aranan = uzmanlik.Trim();
@@ -133,7 +133,7 @@ public class VeterinerService : IVeterinerService
         var yeniAdSoyad = model.AdSoyad.Trim();
         var yeniTelefon = string.IsNullOrWhiteSpace(model.Telefon) ? null : model.Telefon.Trim();
 
-        // Bağlı Identity hesabını da senkronize güncelle
+        // Hekim bilgileri güncellenince bağlı Identity kullanıcı hesabını da eşitle
         if (!string.IsNullOrEmpty(veteriner.KullaniciId))
         {
             var kullanici = await _userManager.FindByIdAsync(veteriner.KullaniciId);
@@ -231,7 +231,7 @@ public class VeterinerService : IVeterinerService
                 $"Müsaitlik saatleri klinik çalışma saatleri ({veteriner.Klinik.AcilisSaati.ToString(@"hh\:mm")} - {veteriner.Klinik.KapanisSaati.ToString(@"hh\:mm")}) içinde olmalıdır.");
         }
 
-        // SQLite TimeSpan karşılaştırmalarını SQL'e çeviremediği için o günün kayıtları bellekten kontrol edilir
+        // SQLite TimeSpan karşılaştırmasını SQL'e çeviremediği için o günün saatlerini bellekte kontrol ediyoruz
         var gunlukKayitlar = await _context.VeterinerMusaitlikler
             .AsNoTracking()
             .Where(m => m.VeterinerId == model.VeterinerId && m.Gun == model.Gun)

@@ -53,6 +53,7 @@ public class EvcilHayvanService : IEvcilHayvanService
             return (null, IslemSonucu.BulunamadiHatasi("Evcil hayvan bulunamadı."));
         }
 
+        // IDOR kontrolü: sadece hayvanın sahibi, admin veya randevusu olan hekim erişebilir
         bool sahipMi = hayvan.SahipId == kullaniciId;
         bool randevuluVeterinerMi = veterinerMi && await _context.Randevular.AnyAsync(r =>
             r.EvcilHayvanId == id &&

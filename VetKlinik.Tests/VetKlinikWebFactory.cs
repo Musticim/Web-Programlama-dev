@@ -48,7 +48,6 @@ public class VetKlinikWebFactory : WebApplicationFactory<Program>
             }
             catch
             {
-                // Geçici dosya temizliği engellenirse yoksay
             }
         }
     }

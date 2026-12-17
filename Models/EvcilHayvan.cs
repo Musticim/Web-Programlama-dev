@@ -21,7 +21,7 @@ public class EvcilHayvan
     [GecmisTarih(ErrorMessage = "Doğum tarihi bugünden ileri olamaz.")]
     public DateOnly DogumTarihi { get; set; }
 
-    [Range(0.1, 200, ErrorMessage = "Kilo 0.1 ile 200 kg arasında olmalıdır.")]
+    [Range(0.1, 200, ErrorMessage = "Kilo 0,1 ile 200 kg arasında olmalıdır.")]
     public double Kilo { get; set; }
 
     [StringLength(250)]

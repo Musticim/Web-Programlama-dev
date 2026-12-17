@@ -8,6 +8,7 @@ using VetKlinik.Models;
 
 namespace VetKlinik.Identity;
 
+// MCP Inspector ve API istekleri için Basic Auth (email:şifre) doğrulaması
 public class McpBasicAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
     private readonly UserManager<ApplicationUser> _userManager;

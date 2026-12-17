@@ -14,6 +14,7 @@ public class RandevuService : IRandevuService
         _context = context;
     }
 
+    // Hekimin çalışma saatlerine ve mevcut randevulara göre 30 dk aralıklı boş saatleri çıkarır
     public async Task<(List<UygunSaatSonucViewModel> Sonuclar, IslemSonucu Sonuc)> UygunSaatleriGetirAsync(
         int hizmetId,
         DateOnly tarih,
@@ -315,6 +316,7 @@ public class RandevuService : IRandevuService
         return IslemSonucu.Tamam();
     }
 
+    // Durum akışı: Bekliyor -> Onaylandı veya Reddedildi -> Tamamlandı (ya da İptal)
     public async Task<IslemSonucu> DurumGuncelleAsync(
         int id,
         RandevuDurumu yeniDurum,
@@ -387,6 +389,12 @@ public class RandevuService : IRandevuService
             return IslemSonucu.Hata("Muayene notu boş bırakılamaz.");
         }
 
+        var temizNot = muayeneNotu.Trim();
+        if (temizNot.Length > 1000)
+        {
+            return IslemSonucu.Hata("Muayene notu en fazla 1000 karakter olabilir.");
+        }
+
         var randevu = await _context.Randevular
             .Include(r => r.Veteriner)
             .FirstOrDefaultAsync(r => r.Id == id);
@@ -407,7 +415,7 @@ public class RandevuService : IRandevuService
             return IslemSonucu.Hata("Muayene notu yalnızca onaylanmış veya tamamlanmış randevulara girilebilir.");
         }
 
-        randevu.MuayeneNotu = muayeneNotu.Trim();
+        randevu.MuayeneNotu = temizNot;
         randevu.Durum = RandevuDurumu.Tamamlandi;
 
         await _context.SaveChangesAsync();
@@ -440,9 +448,9 @@ public class RandevuService : IRandevuService
         return IslemSonucu.Tamam();
     }
 
+    // Onaylı ve tamamlanan randevular üzerinden hizmet bazlı randevu sayısı ve ciro raporu
     public async Task<List<HizmetCiroRaporuViewModel>> HizmetCiroRaporuGetirAsync()
     {
-        // SQLite decimal SUM/GroupBy çevirisinden kaçınmak için onaylı/tamamlanan kayıtlar çekilip gruplanır
         var randevular = await _context.Randevular
             .AsNoTracking()
             .Include(r => r.Hizmet)
@@ -529,6 +537,7 @@ public class RandevuService : IRandevuService
                 $"{veteriner.AdSoyad}, {GunYardimcisi.TurkceAd(tarihSaat.DayOfWeek)} günü {basSaat.ToString(@"hh\:mm")} - {bitSaat.ToString(@"hh\:mm")} saatleri arasında müsait değildir."));
         }
 
+        // Hizmet süresini hesaba katarak hem hekim hem hayvan için saat çakışması kontrolü
         var gunBas = tarihSaat.Date;
         var gunSon = gunBas.AddDays(1);
 

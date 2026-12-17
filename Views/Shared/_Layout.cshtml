@@ -33,7 +33,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse justify-content-between">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav flex-lg-nowrap">
                         <li class="nav-item">
                             <a class="nav-link @(aktifController == "Home" && aktifAction == "Index" ? "active" : "")"
                                asp-controller="Home" asp-action="Index">Ana Sayfa</a>
@@ -118,11 +118,11 @@
                             </li>
                         }
                     </ul>
-                    <ul class="navbar-nav align-items-lg-center gap-2 mt-2 mt-lg-0">
+                    <ul class="navbar-nav align-items-lg-center flex-lg-nowrap gap-2 mt-2 mt-lg-0">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a asp-controller="Hesap" asp-action="Profil" class="nav-link py-1 px-2 text-dark small" title="Hesap Profili">
+                                <a asp-controller="Hesap" asp-action="Profil" class="nav-link py-1 px-2 mx-0 text-dark small text-nowrap" title="Hesap Profili">
                                     Merhaba, @(User.FindFirst("AdSoyad")?.Value ?? User.Identity.Name)
                                     @if (User.IsInRole(Roller.Admin))
                                     {
@@ -140,17 +140,17 @@
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Çıkış Yap</button>
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">Çıkış Yap</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="btn btn-outline-primary btn-sm px-3" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                                <a class="btn btn-outline-primary btn-sm px-3 text-nowrap" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-primary btn-sm px-3" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+                                <a class="btn btn-primary btn-sm px-3 text-nowrap" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
                             </li>
                         }
                     </ul>

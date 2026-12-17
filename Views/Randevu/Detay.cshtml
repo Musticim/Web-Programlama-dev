@@ -130,7 +130,7 @@
                     <input type="hidden" name="id" value="@Model.Id" />
                     <div class="mb-3">
                         <label for="muayeneNotu" class="form-label small text-muted">Muayene Notu Ekle / Güncelle</label>
-                        <textarea name="muayeneNotu" id="muayeneNotu" rows="4" class="form-control" required>@Model.MuayeneNotu</textarea>
+                        <textarea name="muayeneNotu" id="muayeneNotu" rows="4" maxlength="1000" class="form-control" required>@Model.MuayeneNotu</textarea>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Notu Kaydet ve Tamamla</button>
                 </form>

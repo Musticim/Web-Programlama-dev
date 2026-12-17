@@ -63,6 +63,7 @@ public class AsiController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     public async Task<IActionResult> Duzenle(int id)
     {
         var (asi, sonuc) = await _asiService.IdIleGetirAsync(id, KullaniciId(), AdminMi());
@@ -84,6 +85,7 @@ public class AsiController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, AsiFormViewModel model)
     {
@@ -112,6 +114,7 @@ public class AsiController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Sil(int id, int evcilHayvanId)
     {

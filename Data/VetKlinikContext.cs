@@ -23,11 +23,11 @@ public class VetKlinikContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(builder);
 
-        // Veteriner - Hizmet ara tablosu bileşik anahtar
+        // Veteriner - Hizmet çoka çok ara tablosu için bileşik anahtar
         builder.Entity<VeterinerHizmet>()
             .HasKey(vh => new { vh.VeterinerId, vh.HizmetId });
 
-        // SQLite decimal türünü TEXT sakladığı için karşılaştırma ve toplama için double dönüşümü yapılıyor
+        // SQLite'da decimal sıralama ve toplama sorunu olmaması için double dönüşümü
         builder.Entity<Hizmet>()
             .Property(h => h.Ucret)
             .HasConversion<double>();
@@ -36,7 +36,7 @@ public class VetKlinikContext : IdentityDbContext<ApplicationUser>
             .Property(r => r.Ucret)
             .HasConversion<double>();
 
-        // Çoklu cascade silme çakışmalarını önlemek için Restrict kullanılıyor
+        // Geçmiş randevu kayıtları bozulmasın diye bağlı kayıtların silinmesini kısıtla (Restrict)
         builder.Entity<Randevu>()
             .HasOne(r => r.EvcilHayvan)
             .WithMany(h => h.Randevular)

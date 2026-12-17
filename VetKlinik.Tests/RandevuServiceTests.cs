@@ -99,13 +99,12 @@ public class RandevuServiceTests
         var (_, ilk) = await servis.OlusturAsync(new RandevuOlusturViewModel
         {
             EvcilHayvanId = db.PamukId,
-            HizmetId = db.DisTemizligiId, // 60 dk -> 10:00 - 11:00
+            HizmetId = db.DisTemizligiId,
             VeterinerId = db.VetMehmetId,
             TarihSaat = bas
         }, "zeynep-1", adminMi: false);
         Assert.True(ilk.Basarili);
 
-        // 10:30 - 11:00 cakismali
         var (_, cakisan) = await servis.OlusturAsync(new RandevuOlusturViewModel
         {
             EvcilHayvanId = db.ZeytinId,
@@ -115,7 +114,6 @@ public class RandevuServiceTests
         }, "emre-1", adminMi: false);
         Assert.False(cakisan.Basarili);
 
-        // 11:00 - 11:30 bitisik -> kabul edilmeli
         var (_, bitisik) = await servis.OlusturAsync(new RandevuOlusturViewModel
         {
             EvcilHayvanId = db.ZeytinId,
@@ -220,22 +218,18 @@ public class RandevuServiceTests
             TarihSaat = tarih
         }, "zeynep-1", adminMi: false);
 
-        // Uye onaylayamaz
         var uyeOnay = await servis.DurumGuncelleAsync(randevu!.Id, RandevuDurumu.Onaylandi, "zeynep-1", false, false);
         Assert.True(uyeOnay.Yetkisiz);
 
-        // Ilgili veteriner onaylar
         var vetOnay = await servis.DurumGuncelleAsync(randevu.Id, RandevuDurumu.Onaylandi, "vet-ayse-1", false, true);
         Assert.True(vetOnay.Basarili);
 
-        // Muayene notu tamamlandi yapar
         var notSonuc = await servis.MuayeneNotuKaydetAsync(randevu.Id, "Genel durum iyi.", "vet-ayse-1", false, true);
         Assert.True(notSonuc.Basarili);
 
         var (guncel, _) = await servis.DetayGetirAsync(randevu.Id, "zeynep-1", false, false);
         Assert.Equal(RandevuDurumu.Tamamlandi, guncel!.Durum);
 
-        // Gecmis onayli randevu uye tarafindan iptal edilemez
         var gecmis = new Randevu
         {
             EvcilHayvanId = db.PamukId,
@@ -272,5 +266,27 @@ public class RandevuServiceTests
         Assert.Single(rapor);
         Assert.Equal(2, rapor[0].RandevuSayisi);
         Assert.Equal(1000m, rapor[0].ToplamCiro);
+    }
+
+    [Fact]
+    public async Task MuayeneNotu1000KarakteriAsarsaReddedilir()
+    {
+        using var db = new TestVeritabaniYardimcisi();
+        var servis = new RandevuService(db.Context);
+        var tarih = TestVeritabaniYardimcisi.SonrakiGun(DayOfWeek.Monday, 10, 0);
+
+        var (randevu, _) = await servis.OlusturAsync(new RandevuOlusturViewModel
+        {
+            EvcilHayvanId = db.PamukId,
+            HizmetId = db.GenelMuayeneId,
+            VeterinerId = db.VetAyseId,
+            TarihSaat = tarih
+        }, "zeynep-1", adminMi: false);
+
+        await servis.DurumGuncelleAsync(randevu!.Id, RandevuDurumu.Onaylandi, "vet-ayse-1", false, true);
+
+        var uzunNot = new string('a', 1001);
+        var sonuc = await servis.MuayeneNotuKaydetAsync(randevu.Id, uzunNot, "vet-ayse-1", false, true);
+        Assert.False(sonuc.Basarili);
     }
 }

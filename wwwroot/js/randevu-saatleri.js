@@ -1,3 +1,4 @@
+// Hizmet, tarih ve hekim seçimine göre uygun randevu saatlerini getirir
 (function () {
     const hizmetEl = document.getElementById('HizmetId');
     const tarihEl = document.getElementById('SecilenTarih');
@@ -38,7 +39,11 @@
             const resp = await fetch(url);
             if (!resp.ok) {
                 const err = await resp.json().catch(() => ({}));
-                kutu.innerHTML = `<div class="alert alert-warning mb-0">${err.hata || 'Saatler getirilemedi.'}</div>`;
+                kutu.innerHTML = '';
+                const uyari = document.createElement('div');
+                uyari.className = 'alert alert-warning mb-0';
+                uyari.textContent = err.hata || 'Saatler getirilemedi.';
+                kutu.appendChild(uyari);
                 return;
             }
 
@@ -47,7 +52,11 @@
                 const mesaj = seciliVetId
                     ? 'Seçilen veteriner hekim bu hizmet veya tarihte uygun değil. Başka bir hekim veya "Tüm Uygun Hekimler" seçebilirsiniz.'
                     : 'Seçilen gün ve hizmet için uygun hekim/saat bulunamadı.';
-                kutu.innerHTML = `<div class="alert alert-info mb-0">${mesaj}</div>`;
+                kutu.innerHTML = '';
+                const bilgi = document.createElement('div');
+                bilgi.className = 'alert alert-info mb-0';
+                bilgi.textContent = mesaj;
+                kutu.appendChild(bilgi);
                 return;
             }
 

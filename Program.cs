@@ -16,11 +16,11 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Uygulama her yeniden başlatıldığında eski oturum çerezlerinin geçersiz kalması için geçici anahtar kullanılır
+// Uygulama yeniden başlatıldığında eski oturum çerezi açık kalmasın diye geçici anahtar
 builder.Services.AddDataProtection()
     .UseEphemeralDataProtectionProvider();
 
-// Ödevdeki "sau" admin şifresi için şifre politikası gevşetildi
+// Ödevde istenen "sau" admin şifresi için Identity şifre kurallarını esnettik
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 3;
@@ -42,6 +42,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
     options.SlidingExpiration = true;
+    // API ve MCP isteklerinde giriş sayfasına yönlendirmek yerine 401 ve 403 durum kodu dön
     options.Events.OnRedirectToLogin = ctx =>
     {
         if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
@@ -104,6 +105,7 @@ builder.Services.AddCors(options =>
     });
 });
 
+// MVC, REST API ve MCP araçları aynı servis katmanını kullanıyor
 builder.Services.AddScoped<IHizmetService, HizmetService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
@@ -157,6 +159,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id:int?}")
     .WithStaticAssets();
 
+// MCP sunucusunu yetki kontrolüyle /mcp adresinde yayına al
 app.MapMcp("/mcp")
     .RequireAuthorization("McpPolicy")
     .RequireCors("McpCors");

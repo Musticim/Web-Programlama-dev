@@ -53,7 +53,7 @@ public class HesapController : Controller
         }
 
         var sonuc = await _signInManager.PasswordSignInAsync(
-            model.Email,
+            model.Email.Trim(),
             model.Sifre,
             model.BeniHatirla,
             lockoutOnFailure: false);
@@ -98,10 +98,10 @@ public class HesapController : Controller
 
         var kullanici = new ApplicationUser
         {
-            UserName = model.Email,
-            Email = model.Email,
-            AdSoyad = model.AdSoyad,
-            PhoneNumber = model.Telefon
+            UserName = model.Email.Trim(),
+            Email = model.Email.Trim(),
+            AdSoyad = model.AdSoyad.Trim(),
+            PhoneNumber = string.IsNullOrWhiteSpace(model.Telefon) ? null : model.Telefon.Trim()
         };
 
         var sonuc = await _userManager.CreateAsync(kullanici, model.Sifre);
@@ -123,7 +123,7 @@ public class HesapController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        // UserName ve Email aynı olduğu için aynı e-posta hatasını tek kez göster
+        // UserName ve Email aynı tutulduğu için aynı hatayı iki kez gösterme
         bool emailTekrarHatasiVar = sonuc.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail));
         foreach (var hata in sonuc.Errors)
         {
@@ -183,6 +183,7 @@ public class HesapController : Controller
             return View("Profil", await ProfilModeliOlusturAsync(kullanici, bilgi: model));
         }
 
+        // Giriş yapan kullanıcı veterinerse hekim tablosundaki ad ve telefonu da güncelle
         var veteriner = await _context.Veterinerler.FirstOrDefaultAsync(v => v.KullaniciId == kullanici.Id);
         if (veteriner != null)
         {

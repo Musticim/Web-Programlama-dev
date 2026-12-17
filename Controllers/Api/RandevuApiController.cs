@@ -9,6 +9,7 @@ using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers.Api;
 
+// Entity yerine DTO döndüren randevu REST API uçları
 [ApiController]
 [Route("api/randevular")]
 public class RandevuApiController : ControllerBase
@@ -89,6 +90,11 @@ public class RandevuApiController : ControllerBase
     [Authorize(Policy = "ApiPolicy")]
     public async Task<ActionResult<RandevuApiDto>> Olustur([FromBody] RandevuOlusturApiRequest istek)
     {
+        if (VeterinerMi() && !AdminMi())
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { hata = "Veteriner hekim hesapları üzerinden randevu oluşturulamaz." });
+        }
+
         var model = new RandevuOlusturViewModel
         {
             EvcilHayvanId = istek.EvcilHayvanId,

@@ -137,8 +137,18 @@ erDiagram
         decimal Ucret
         int Durum
         string MuayeneNotu
+        datetime OlusturulmaTarihi
     }
 ```
+
+### Tablolar ve İlişkiler
+
+- **`AspNetUsers` (`Identity`) – `EvcilHayvanlar` (`1–N`) ve `Veterinerler` (`1–0..1`):** Üye hesapları birden fazla evcil hayvana sahip olabilir; veteriner rolündeki hesaplar ise tekil `KullaniciId` indeksi üzerinden bir hekim kaydına bağlanır.
+- **`Klinikler` – `Hizmetler` ve `Veterinerler` (`1–N`):** Kliniğin açılış/kapanış saatleri tüm hekim çalışma programları için üst sınırı belirler.
+- **`VeterinerHizmetler` (`N–N` Ara Tablo):** `(VeterinerId, HizmetId)` bileşik anahtarıyla her hekimin verebildiği hizmetler tanımlanır.
+- **`VeterinerMusaitlikler` (`1–N`):** Hekimlerin haftalık çalışma aralıklarını tutar; `(VeterinerId, Gun, BaslangicSaati)` tekil indeksi ile aynı saate çakışan blok açılması önlenir.
+- **`EvcilHayvanlar` – `AsiKayitlari` (`1–N`):** Her hayvanın geçmiş aşılarını ve varsa `SonrakiDozTarihi` üzerinden yaklaşan/gecikmiş aşı takibini saklar.
+- **`Randevular` (`N–1`):** Evcil hayvan, hekim ve hizmeti bir araya getirir; geçmiş kayıt bütünlüğü için `SureDakika` ile `Ucret` değerlerini randevu anındaki haliyle saklar ve bağlı ana kayıtların doğrudan silinmesini önlemek için `Restrict` silme kuralını kullanır.
 
 ## REST API Uçları
 
@@ -221,7 +231,7 @@ Uygulama `ModelContextProtocol.AspNetCore` kullanılarak `/mcp` adresinde Stream
 
 ## Otomatik Testler
 
-İş kuralları, REST API uçları ve MCP sunucusu `VetKlinik.Tests` projesindeki xUnit testleriyle (36 test) doğrulanır:
+İş kuralları, REST API uçları ve MCP sunucusu `VetKlinik.Tests` projesindeki xUnit testleriyle (38 test) doğrulanır:
 
 ```bash
 dotnet test VetKlinik.slnx

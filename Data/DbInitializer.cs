@@ -12,6 +12,7 @@ public static class DbInitializer
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
+        // Veritabanı yoksa migration'ları uygula, rolleri ve başlangıç verilerini oluştur
         await context.Database.MigrateAsync();
 
         string[] roller = { Roller.Admin, Roller.Veteriner, Roller.Uye };
@@ -23,7 +24,7 @@ public static class DbInitializer
             }
         }
 
-        // Ödevde istenen sabit admin hesabı
+        // Ödevde istenen admin hesabı (b251210371@sakarya.edu.tr / sau)
         await KullaniciOlusturAsync(
             userManager,
             "b251210371@sakarya.edu.tr",

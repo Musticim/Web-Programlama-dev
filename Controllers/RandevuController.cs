@@ -142,6 +142,7 @@ public class RandevuController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     public async Task<IActionResult> Duzenle(int id)
     {
         var (randevu, sonuc) = await _randevuService.DetayGetirAsync(id, KullaniciId(), AdminMi(), false);
@@ -168,6 +169,7 @@ public class RandevuController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, RandevuDuzenleViewModel model)
     {
@@ -239,6 +241,7 @@ public class RandevuController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Sil(int id)
     {

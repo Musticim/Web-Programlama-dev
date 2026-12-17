@@ -10,6 +10,7 @@ using VetKlinik.ViewModels;
 
 namespace VetKlinik.Mcp;
 
+// Yapay zekâ istemcilerinin çağırabileceği MCP araçları (MVC ve API ile aynı servisleri kullanır)
 [McpServerToolType]
 public class VetKlinikMcpTools
 {
@@ -249,6 +250,15 @@ public class VetKlinikMcpTools
         if (!KullaniciBilgisiAl(out var kullaniciId, out var adminMi))
         {
             return YetkisizJson();
+        }
+
+        if (!adminMi && (_httpContextAccessor.HttpContext?.User?.IsInRole(Roller.Veteriner) ?? false))
+        {
+            return JsonSerializer.Serialize(new
+            {
+                basarili = false,
+                hata = "Veteriner hekim hesapları üzerinden randevu oluşturulamaz."
+            }, JsonAyarlari);
         }
 
         string[] formatlar = ["yyyy-MM-ddTHH:mm", "yyyy-MM-dd HH:mm", "yyyy-MM-ddTHH:mm:ss"];

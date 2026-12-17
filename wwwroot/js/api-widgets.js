@@ -13,7 +13,7 @@
         return parcalar.join('') || 'VH';
     }
 
-    // 1. Ana Sayfa: /api/veterinerler ile canli hekim filtreleme
+    // Ana sayfadaki hekim kartlarını /api/veterinerler ucundan filtreler
     const hizmetFiltre = document.getElementById('apiHizmetFiltre');
     const uzmanlikAra = document.getElementById('apiUzmanlikAra');
     const temizleBtn = document.getElementById('apiHekimTemizle');
@@ -85,7 +85,6 @@
                     kartListesi.appendChild(col);
                 });
             } catch {
-                // Ağ hatasında sunucu tarafından gelen mevcut kartlar korunur
             }
         }
 
@@ -103,7 +102,7 @@
         }
     }
 
-    // 2. Admin Paneli: /api/raporlar/hizmet-ciro ile ciro özetini yenileme
+    // Admin panelindeki hizmet ciro tablosunu sayfa yenilenmeden API'den günceller
     const yenileBtn = document.getElementById('ciroYenileBtn');
     const ciroGovde = document.getElementById('ciroTabloGovde');
     const ciroToplamRandevu = document.getElementById('ciroToplamRandevu');

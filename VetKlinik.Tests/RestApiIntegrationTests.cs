@@ -154,6 +154,24 @@ public class RestApiIntegrationTests : IClassFixture<VetKlinikWebFactory>
         Assert.Contains("application/json", apiResp.Content.Headers.ContentType?.MediaType ?? string.Empty);
     }
 
+    [Fact]
+    public async Task Veteriner_RandevuApiUzerindenRandevuOlusturamaz()
+    {
+        var (muayeneId, ayseId, pamukId, _) = SeedIdleriniGetir();
+        var slot = SonrakiCarsamba().AddHours(14);
+
+        using var veteriner = _factory.IstemciOlustur("ayse.yilmaz@vetklinik.com", "123");
+        var resp = await veteriner.PostAsJsonAsync("/api/randevular", new
+        {
+            evcilHayvanId = pamukId,
+            hizmetId = muayeneId,
+            veterinerId = ayseId,
+            tarihSaat = slot
+        });
+
+        Assert.Equal(HttpStatusCode.Forbidden, resp.StatusCode);
+    }
+
     private (int MuayeneId, int AyseId, int PamukId, int ZeytinId) SeedIdleriniGetir()
     {
         using var scope = _factory.Services.CreateScope();
